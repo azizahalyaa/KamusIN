@@ -1,48 +1,42 @@
 # KamusIN
 
-Kamus interaktif Bahasa Indonesia–Inggris berbasis Java Swing.
+KamusIN adalah kamus desktop Indonesia ke Inggris berbasis Java Swing. Aplikasi membaca entri dari JSONL, menggabungkan arti untuk kata yang sama, dan menampilkan saran saat pengguna mengetik.
 
-## Fitur
-- Membaca dataset JSONL Kaikki/Wiktionary secara baris per baris.
-- Menggabungkan entri kata yang memiliki beberapa part of speech/sense.
-- HashMap manual dengan separate chaining untuk pencarian kata.
-- Red-Black Tree manual untuk indeks alfabetis dan saran prefix.
-- GUI Java Swing dan 14 mini-app Easter Eggs.
-- Tidak membutuhkan library eksternal; parser JSON ringan sudah disertakan.
+## Menjalankan di Windows
 
-## Persiapan dataset
-Letakkan dataset di salah satu lokasi berikut:
-- `resources/kamus-indonesia.jsonl` (disarankan), atau
-- `resources/kaikki.org-dictionary-Indonesian.jsonl`
-
-Dataset tidak disertakan di repository karena ukuran file besar. Pastikan dataset yang digunakan memiliki satu objek JSON per baris, dengan field `word`, `lang_code`, `pos`, dan `senses[].glosses[]`.
-
-## Menjalankan di Windows (PowerShell)
-Jalankan perintah dari folder utama KamusIN:
+Siapkan JDK 9 atau lebih baru untuk kompilasi. Hasil kompilasinya bisa dijalankan dengan Java 8 atau lebih baru. Buka PowerShell dari folder utama KamusIN.
 
 ```powershell
-New-Item -ItemType Directory -Force out
+New-Item -ItemType Directory -Force out | Out-Null
 $files = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -d out $files
-java -cp out Main
+javac --release 8 -encoding UTF-8 -d out $files
+if ($LASTEXITCODE -eq 0) { java -cp out Main }
 ```
 
-Java 8 atau lebih baru.
+Tunggu sampai dataset siap, lalu ketik kata bahasa Indonesia dan tekan **Cari** atau **Enter**. Coba `rumah` untuk pencarian biasa. Untuk mencoba Easter egg, cari `kalkulator`. Definisinya akan tampil dan kalkulator langsung terbuka. Mini-app lainnya bisa dibuka lewat menu **14 Mini Apps**.
 
-## Struktur
-- `src/model`: model kata dan arti
-- `src/structure`: HashMap manual dan Red-Black Tree manual
-- `src/service`: parser JSON dan layanan pemuatan/pencarian dataset
-- `src/ui`: antarmuka Swing
-- `src/easteregg`: mini-app
-- `resources`: tempat dataset JSONL
+## Menjalankan tes
 
-## Pembagian kerja tim (5 orang)
-1. Dataset, parser, dan model (`service/MiniJson.java`, `DictionaryService.java`, `model/`)
-2. HashMap manual (`structure/ManualHashMap.java`)
-3. Red-Black Tree (`structure/RedBlackTree.java`)
-4. GUI dan integrasi (`ui/`, `Main.java`)
-5. Easter Eggs (`easteregg/`)
+```powershell
+.\tests\run.cmd --unit
+.\tests\run.cmd
+```
 
-## Atribusi dataset
-Dataset Kaikki/Wiktionary merupakan hasil pemrosesan data Wiktionary. Periksa halaman sumber dataset yang digunakan untuk ketentuan atribusi dan lisensi CC BY-SA/GFDL. Cantumkan URL sumber, tanggal pengambilan, dan atribusi sesuai ketentuan sumber pada laporan akhir kelompok.
+Perintah pertama menjalankan unit test untuk HashMap, Red-Black Tree, parser JSON, dan layanan kamus dengan data uji kecil. Perintah kedua juga menjalankan tes Swing yang memakai dataset di `resources/`. Saat tes Swing berjalan, jendela aplikasi dan dialog kalkulator akan terbuka sebentar.
+
+## Dataset
+
+File `resources/kamus-indonesia.jsonl` sudah ada di repo. Isinya berasal dari [Kamus Indonesia Kaikki](https://kaikki.org/dictionary/Indonesian/index.html), hasil ekstraksi Wiktionary edisi bahasa Inggris dengan Wiktextract. Snapshot ini memakai dump 1 Oktober 2026 yang diekstrak pada 30 Oktober 2026.
+
+Aplikasi membaca `word`, `lang_code`, `pos`, dan `senses[].glosses[]` dari setiap baris JSONL. Jika `kamus-indonesia.jsonl` tidak ada, aplikasi mencari `resources/kaikki.org-dictionary-Indonesian.jsonl`.
+
+Teks entri berasal dari kontributor [Wiktionary](https://en.wiktionary.org/) dan digunakan di bawah lisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). File Kaikki disimpan dengan nama `kamus-indonesia.jsonl`. Referensi ekstraksi ada di [Wiktextract, Tatu Ylonen (LREC 2022)](https://aclanthology.org/2022.lrec-1.140/).
+
+## Struktur proyek
+
+- `src/ui/` menangani tampilan dan alur pencarian.
+- `src/service/` membaca dataset dan menyediakan pencarian kata serta saran.
+- `src/structure/` berisi HashMap untuk pencarian kata yang tepat dan Red-Black Tree untuk saran berdasarkan awalan.
+- `src/model/` menyimpan entri, kelas kata, dan artinya.
+- `src/easteregg/` berisi mini-app dan pemetaan kata pemicunya.
+- `tests/` berisi unit test, tes Swing, dan runner Windows.

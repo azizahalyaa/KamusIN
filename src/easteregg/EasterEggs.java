@@ -4,8 +4,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
+import java.util.function.Consumer;
 
 public class EasterEggs {
+    private static final Map<String, Consumer<Component>> KEYWORDS =
+            Collections.singletonMap("kalkulator", EasterEggs::calc);
+
     private static final String[] NAMES = { "Kalkulator", "Stopwatch", "Konverter satuan", "Kalender",
             "Snake", "Tic Tac Toe", "Memory Game", "Batu Gunting Kertas", "Papan gambar", "Pemilih warna",
             "Penerjemah Morse", "Konverter biner", "Password generator", "Typing speed test" };
@@ -16,8 +20,18 @@ public class EasterEggs {
         if (pick == null)
             return;
         int n = Arrays.asList(NAMES).indexOf(pick);
+        open(parent, component -> run(component, n));
+    }
+
+    public static void openForWord(Component parent, String word) {
+        Consumer<Component> app = KEYWORDS.get(word.trim().toLowerCase(Locale.ROOT));
+        if (app != null)
+            open(parent, app);
+    }
+
+    private static void open(Component parent, Consumer<Component> app) {
         try {
-            run(parent, n);
+            app.accept(parent);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(parent, "Mini-app tidak dapat dibuka: " + e.getMessage());
         }
