@@ -1,10 +1,11 @@
-# Hasil kompilasi
-out/
+# Java compiled files
 *.class
+out/
 
-# Pengaturan editor pribadi
+# IDE personal settings
 .vscode/
+.idea/
 
-# File sistem
+# Operating system
 .DS_Store
 Thumbs.db
