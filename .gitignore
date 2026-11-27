@@ -1,0 +1,10 @@
+# Hasil kompilasi
+out/
+*.class
+
+# Pengaturan editor pribadi
+.vscode/
+
+# File sistem
+.DS_Store
+Thumbs.db
