@@ -5,12 +5,13 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
 import model.*;
 import service.*;
 import easteregg.*;
 
 public class MainWindow extends JFrame {
-    private DictionaryService service = new DictionaryService();
+    private DictionaryService service;
     private JTextField input = new JTextField();
     private JTextArea result = new JTextArea();
     private DefaultListModel<String> suggestions = new DefaultListModel<String>();
@@ -89,28 +90,32 @@ public class MainWindow extends JFrame {
         }
         final File data = f;
         status.setText("Mencari dataset di folder resources...");
-        new SwingWorker<Void, Void>() {
-            protected Void doInBackground() throws Exception {
+        new SwingWorker<DictionaryService, Void>() {
+            protected DictionaryService doInBackground() throws IOException {
                 if (!data.exists())
                     throw new FileNotFoundException("File JSONL tidak ditemukan di resources.");
-                service.load(data);
-                return null;
+                DictionaryService loaded = new DictionaryService();
+                loaded.load(data);
+                return loaded;
             }
 
             protected void done() {
                 try {
-                    get();
+                    service = get();
                     status.setText("Dataset siap: " + service.size() + " kata | " + service.getLines()
                             + " baris dibaca");
-                } catch (Exception ex) {
+                } catch (ExecutionException ex) {
                     status.setText("Dataset belum termuat: " + ex.getCause().getMessage());
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    status.setText("Pemuatan dataset terhenti.");
                 }
             }
         }.execute();
     }
 
     private void suggest() {
-        if (service.size() == 0)
+        if (service == null)
             return;
         String q = input.getText().trim();
         if (q.length() < 2)
@@ -122,7 +127,7 @@ public class MainWindow extends JFrame {
 
     private void search() {
         String q = input.getText().trim();
-        if (q.isEmpty())
+        if (service == null || q.isEmpty())
             return;
         DictionaryEntry e = service.find(q);
         if (e == null) {
