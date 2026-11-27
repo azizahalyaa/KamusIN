@@ -2,9 +2,9 @@ package ui;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 import java.io.*;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import model.*;
 import service.*;
@@ -14,9 +14,8 @@ public class MainWindow extends JFrame {
     private DictionaryService service;
     private JTextField input = new JTextField();
     private JTextArea result = new JTextArea();
-    private DefaultListModel<String> suggestions = new DefaultListModel<String>();
-    private JList<String> list = new JList<String>(suggestions);
     private JLabel status = new JLabel("Memuat dataset...");
+    private String readyStatus;
 
     public MainWindow() {
         setTitle("KamusIN - Indonesian English Dictionary");
@@ -72,15 +71,6 @@ public class MainWindow extends JFrame {
                 suggest();
             }
         });
-        list.setVisibleRowCount(5);
-        list.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
-                    input.setText(list.getSelectedValue());
-                    search();
-                }
-            }
-        });
     }
 
     private void loadData() {
@@ -102,8 +92,8 @@ public class MainWindow extends JFrame {
             protected void done() {
                 try {
                     service = get();
-                    status.setText("Dataset siap: " + service.size() + " kata | " + service.getLines()
-                            + " baris dibaca");
+                    readyStatus = "Dataset siap: " + service.size() + " kata | " + service.getLines() + " baris dibaca";
+                    suggest();
                 } catch (ExecutionException ex) {
                     status.setText("Dataset belum termuat: " + ex.getCause().getMessage());
                 } catch (InterruptedException ex) {
@@ -118,11 +108,9 @@ public class MainWindow extends JFrame {
         if (service == null)
             return;
         String q = input.getText().trim();
-        if (q.length() < 2)
-            return;
-        java.util.List<String> s = service.suggestions(q);
-        if (!s.isEmpty())
-            status.setText("Saran: " + String.join(", ", s.subList(0, Math.min(5, s.size()))));
+        List<String> matches = q.length() < 2 ? Collections.emptyList() : service.suggestions(q);
+        status.setText(matches.isEmpty() ? readyStatus
+                : "Saran: " + String.join(", ", matches.subList(0, Math.min(5, matches.size()))));
     }
 
     private void search() {
@@ -131,8 +119,11 @@ public class MainWindow extends JFrame {
             return;
         DictionaryEntry e = service.find(q);
         if (e == null) {
-            java.util.List<String> s = service.suggestions(q);
-            result.setText("Kata '" + q + "' belum ditemukan.\n\nSaran kata:\n" + String.join("\n", s));
+            List<String> matches = service.suggestions(q);
+            String message = "Kata '" + q + "' belum ditemukan.";
+            if (!matches.isEmpty())
+                message += "\n\nSaran kata:\n" + String.join("\n", matches);
+            result.setText(message);
         } else
             result.setText(e.toDisplayString());
     }
