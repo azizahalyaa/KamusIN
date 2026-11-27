@@ -1,11 +1,5 @@
-# Java compiled files
-*.class
 out/
-
-# IDE personal settings
+*.class
 .vscode/
-.idea/
-
-# Operating system
 .DS_Store
 Thumbs.db

@@ -1,138 +1,48 @@
 # KamusIN
 
-**KamusIN** adalah proyek aplikasi kamus sederhana Indonesia–Inggris yang dikembangkan menggunakan Java. Proyek ini dibuat sebagai tugas kelompok mata kuliah Struktur Data.
+Kamus interaktif Bahasa Indonesia–Inggris berbasis Java Swing.
 
-> Status: tahap persiapan dan pengembangan awal. Fitur yang belum selesai ditandai sebagai rencana.
+## Fitur
+- Membaca dataset JSONL Kaikki/Wiktionary secara baris per baris.
+- Menggabungkan entri kata yang memiliki beberapa part of speech/sense.
+- HashMap manual dengan separate chaining untuk pencarian kata.
+- Red-Black Tree manual untuk indeks alfabetis dan saran prefix.
+- GUI Java Swing dan 14 mini-app Easter Eggs.
+- Tidak membutuhkan library eksternal; parser JSON ringan sudah disertakan.
 
-## Tujuan Proyek
+## Persiapan dataset
+Letakkan dataset di salah satu lokasi berikut:
+- `resources/kamus-indonesia.jsonl` (disarankan), atau
+- `resources/kaikki.org-dictionary-Indonesian.jsonl`
 
-KamusIN dirancang untuk:
-- mencari kosakata Bahasa Indonesia dan menampilkan padanan Bahasa Inggris;
-- menampilkan informasi kata seperti kelas kata, arti, dan contoh penggunaan jika tersedia;
-- menerapkan struktur data **HashMap buatan sendiri** dan **Red-Black Tree**;
-- menyediakan Easter egg berupa mini-aplikasi yang dapat dibuka melalui kata kunci tertentu.
+Dataset tidak disertakan di repository karena ukuran file besar. Pastikan dataset yang digunakan memiliki satu objek JSON per baris, dengan field `word`, `lang_code`, `pos`, dan `senses[].glosses[]`.
 
-## Teknologi
-
-- Java
-- Java Swing untuk antarmuka desktop
-- JSONL/JSON sebagai sumber data kamus
-- Gson untuk membaca data JSON (akan ditambahkan pada tahap integrasi dataset)
-
-## Struktur Folder
-
-```text
-KamusIN/
-├── lib/                 # Library eksternal, misalnya Gson
-├── out/                 # Hasil kompilasi (tidak perlu di-commit)
-├── resources/           # Dataset dan berkas pendukung
-└── src/
-    ├── datastructure/   # Implementasi HashMap dan Red-Black Tree
-    ├── gimmicks/        # Easter egg dan mini-aplikasi
-    ├── model/           # Model data kamus
-    ├── service/         # Logika pencarian dan pemrosesan data
-    ├── ui/              # Antarmuka Java Swing
-    └── Main.java        # Titik masuk aplikasi
-```
-
-## Rencana Fitur
-
-- [ ] Membaca dataset kamus dari JSONL.
-- [ ] Mengelompokkan entri kata dan maknanya.
-- [ ] Implementasi HashMap secara manual.
-- [ ] Implementasi Red-Black Tree secara manual.
-- [ ] Pencarian kata dan pemilihan makna.
-- [ ] Menampilkan hasil terjemahan dan informasi kata.
-- [ ] Easter egg berbasis kata kunci.
-- [ ] Integrasi mini-aplikasi ke antarmuka KamusIN.
-
-## Persiapan Menjalankan Proyek
-
-Pastikan Java Development Kit (JDK) sudah terpasang. Periksa melalui terminal:
+## Menjalankan di Windows (PowerShell)
+Jalankan perintah dari folder utama KamusIN:
 
 ```powershell
-java -version
-javac -version
-```
-
-Kompilasi dan jalankan program awal dari direktori utama proyek:
-
-```powershell
-javac -d out src\Main.java
+New-Item -ItemType Directory -Force out
+$files = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac -encoding UTF-8 -d out $files
 java -cp out Main
 ```
 
-Jika proyek sudah menggunakan beberapa file Java dan library eksternal, perintah kompilasi akan disesuaikan dan dicatat kembali di bagian ini.
+Java 8 atau lebih baru.
 
-## Aturan Kolaborasi Git
+## Struktur
+- `src/model`: model kata dan arti
+- `src/structure`: HashMap manual dan Red-Black Tree manual
+- `src/service`: parser JSON dan layanan pemuatan/pencarian dataset
+- `src/ui`: antarmuka Swing
+- `src/easteregg`: mini-app
+- `resources`: tempat dataset JSONL
 
-Agar pekerjaan anggota kelompok tidak saling menimpa, **jangan melakukan push langsung ke branch `main`**.
+## Pembagian kerja tim (5 orang)
+1. Dataset, parser, dan model (`service/MiniJson.java`, `DictionaryService.java`, `model/`)
+2. HashMap manual (`structure/ManualHashMap.java`)
+3. Red-Black Tree (`structure/RedBlackTree.java`)
+4. GUI dan integrasi (`ui/`, `Main.java`)
+5. Easter Eggs (`easteregg/`)
 
-### Alur kerja
-
-1. Ambil perubahan terbaru dari `main`:
-
-   ```bash
-   git switch main
-   git pull origin main
-   ```
-
-2. Buat branch untuk pekerjaan masing-masing:
-
-   ```bash
-   git switch -c feature/nama-fitur
-   ```
-
-3. Kerjakan perubahan, lalu periksa:
-
-   ```bash
-   git status
-   ```
-
-4. Simpan perubahan ke commit:
-
-   ```bash
-   git add .
-   git commit -m "feat: deskripsi perubahan"
-   ```
-
-5. Push branch ke GitHub:
-
-   ```bash
-   git push -u origin feature/nama-fitur
-   ```
-
-6. Buat **Pull Request (PR)** dari branch tersebut menuju `main`.
-7. Minta minimal satu anggota lain melakukan review.
-8. Setelah disetujui dan tidak ada konflik, PR boleh di-merge ke `main`.
-
-### Contoh nama branch
-
-- `feature/dataset-loader`
-- `feature/hashmap`
-- `feature/red-black-tree`
-- `feature/gui`
-- `feature/easter-egg`
-- `fix/perbaikan-pencarian`
-- `docs/update-readme`
-
-### Konvensi commit
-
-Gunakan pesan commit yang singkat dan menjelaskan perubahan:
-
-- `feat: menambahkan data model kamus`
-- `feat: implementasi hashmap manual`
-- `fix: memperbaiki pencarian kata`
-- `docs: memperbarui readme`
-
-## Catatan
-
-- Jangan commit folder hasil kompilasi `out/`.
-- Jangan commit file sementara atau konfigurasi pribadi editor.
-- Jangan mengubah struktur atau kontrak kelas bersama tanpa berkoordinasi dengan anggota lain.
-- Pastikan kode dapat dikompilasi sebelum membuat Pull Request.
-- Dataset harus mencantumkan sumber dan ketentuan lisensinya sebelum dibagikan melalui repository.
-
-## Anggota Kelompok
-
-Tambahkan nama dan pembagian tugas anggota kelompok di bagian ini.
+## Atribusi dataset
+Dataset Kaikki/Wiktionary merupakan hasil pemrosesan data Wiktionary. Periksa halaman sumber dataset yang digunakan untuk ketentuan atribusi dan lisensi CC BY-SA/GFDL. Cantumkan URL sumber, tanggal pengambilan, dan atribusi sesuai ketentuan sumber pada laporan akhir kelompok.
