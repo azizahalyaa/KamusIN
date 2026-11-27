@@ -124,7 +124,9 @@ public class MainWindow extends JFrame {
             if (!matches.isEmpty())
                 message += "\n\nSaran kata:\n" + String.join("\n", matches);
             result.setText(message);
-        } else
+        } else {
             result.setText(e.toDisplayString());
+            EasterEggs.openForWord(this, e.getWord());
+        }
     }
 }
