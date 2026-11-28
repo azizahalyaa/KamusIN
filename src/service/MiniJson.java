@@ -25,6 +25,29 @@ public class MiniJson {
             i++;
     }
 
+    private char peek() {
+        if (i >= s.length())
+            throw new IllegalArgumentException("JSON berakhir terlalu cepat");
+        return s.charAt(i);
+    }
+
+    private char next() {
+        char c = peek();
+        i++;
+        return c;
+    }
+
+    private void expect(char c) {
+        if (next() != c)
+            throw new IllegalArgumentException("JSON salah format: diharapkan '" + c + "'");
+    }
+
+    private void literal(String word) {
+        if (!s.startsWith(word, i))
+            throw new IllegalArgumentException("Nilai JSON tidak valid");
+        i += word.length();
+    }
+
     private Object value() {
         ws();
         if (i >= s.length())
@@ -37,15 +60,15 @@ public class MiniJson {
         if (c == '\"')
             return string();
         if (c == 't') {
-            i += 4;
+            literal("true");
             return Boolean.TRUE;
         }
         if (c == 'f') {
-            i += 5;
+            literal("false");
             return Boolean.FALSE;
         }
         if (c == 'n') {
-            i += 4;
+            literal("null");
             return null;
         }
         return number();
@@ -53,9 +76,9 @@ public class MiniJson {
 
     private Map<String, Object> object() {
         Map<String, Object> m = new LinkedHashMap<String, Object>();
-        i++;
+        i++; // {
         ws();
-        if (i < s.length() && s.charAt(i) == '}') {
+        if (peek() == '}') {
             i++;
             return m;
         }
@@ -63,41 +86,51 @@ public class MiniJson {
             ws();
             String k = string();
             ws();
-            i++;
+            expect(':');
             Object v = value();
             m.put(k, v);
             ws();
-            char c = s.charAt(i++);
+            char c = next();
             if (c == '}')
                 return m;
+            if (c != ',')
+                throw new IllegalArgumentException("Objek JSON salah format: diharapkan ',' atau '}'");
         }
     }
 
     private List<Object> array() {
         List<Object> a = new ArrayList<Object>();
-        i++;
+        i++; // [
         ws();
-        if (i < s.length() && s.charAt(i) == ']') {
+        if (peek() == ']') {
             i++;
             return a;
         }
         while (true) {
             a.add(value());
             ws();
-            char c = s.charAt(i++);
+            char c = next();
             if (c == ']')
                 return a;
+            if (c != ',')
+                throw new IllegalArgumentException("Array JSON salah format: diharapkan ',' atau ']'");
         }
     }
 
     private String string() {
-        StringBuilder b = new StringBuilder();
+        if (peek() != '\"')
+            throw new IllegalArgumentException("String JSON harus diawali tanda kutip");
         i++;
+        StringBuilder b = new StringBuilder();
         while (i < s.length()) {
             char c = s.charAt(i++);
             if (c == '\"')
                 return b.toString();
+            if (c < 0x20)
+                throw new IllegalArgumentException("Karakter kontrol tidak boleh ada di dalam string JSON");
             if (c == '\\') {
+                if (i >= s.length())
+                    break;
                 char e = s.charAt(i++);
                 switch (e) {
                 case '"':
@@ -121,7 +154,16 @@ public class MiniJson {
                     b.append('\t');
                     break;
                 case 'u':
-                    b.append((char) Integer.parseInt(s.substring(i, i + 4), 16));
+                    if (i + 4 > s.length())
+                        throw new IllegalArgumentException("Escape \\u tidak lengkap");
+                    int cp = 0;
+                    for (int k = 0; k < 4; k++) {
+                        int d = Character.digit(s.charAt(i + k), 16);
+                        if (d < 0)
+                            throw new IllegalArgumentException("Escape \\u tidak valid");
+                        cp = cp * 16 + d;
+                    }
+                    b.append((char) cp);
                     i += 4;
                     break;
                 default:
@@ -138,10 +180,12 @@ public class MiniJson {
         while (i < s.length() && "-+0123456789.eE".indexOf(s.charAt(i)) >= 0)
             i++;
         String n = s.substring(start, i);
+        if (!n.matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?"))
+            throw new IllegalArgumentException("Angka JSON tidak valid");
         try {
             return n.indexOf('.') >= 0 || n.indexOf('e') >= 0 || n.indexOf('E') >= 0 ? Double.valueOf(n)
                     : Long.valueOf(n);
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Angka JSON tidak valid");
         }
     }
