@@ -92,17 +92,53 @@ public class EasterEggs {
         JOptionPane.showMessageDialog(p, s);
     }
 
+    private static final String NUM = "[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)";
+    private static final java.util.regex.Pattern CALC =
+            java.util.regex.Pattern.compile("\\s*(" + NUM + ")\\s*([+\\-*/])\\s*(" + NUM + ")\\s*");
+    private static final java.util.regex.Pattern PLAIN_NUMBER =
+            java.util.regex.Pattern.compile("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?");
+
+    public static double evaluate(String input) {
+        java.util.regex.Matcher m = CALC.matcher(input == null ? "" : input);
+        if (!m.matches())
+            throw new IllegalArgumentException(
+                    "Format tidak valid. Gunakan: angka operator angka, contoh 12 * 4 (operator: + - * /).");
+        double v = parseFinite(m.group(1)), w = parseFinite(m.group(3));
+        char op = m.group(2).charAt(0);
+        if (op == '/' && w == 0)
+            throw new IllegalArgumentException("Tidak bisa membagi dengan nol.");
+        double r = op == '+' ? v + w : op == '-' ? v - w : op == '*' ? v * w : v / w;
+        if (Double.isNaN(r) || Double.isInfinite(r))
+            throw new IllegalArgumentException("Hasil terlalu besar untuk ditampilkan.");
+        return r;
+    }
+
+    public static double parseFinite(String s) {
+        String t = s == null ? "" : s.trim();
+        if (!PLAIN_NUMBER.matcher(t).matches())
+            throw new IllegalArgumentException("Masukkan angka yang valid.");
+        double v = Double.parseDouble(t);
+        if (Double.isNaN(v) || Double.isInfinite(v))
+            throw new IllegalArgumentException("Angka terlalu besar.");
+        return v;
+    }
+
+    public static String convertMeters(String input) {
+        double v = parseFinite(input);
+        double cm = v * 100, km = v / 1000;
+        if (Double.isInfinite(cm))
+            throw new IllegalArgumentException("Angka terlalu besar.");
+        return v + " m = " + cm + " cm = " + km + " km";
+    }
+
     private static void calc(Component p) {
         String a = ask(p, "Masukkan operasi sederhana (contoh 12 * 4):");
         if (a == null)
             return;
         try {
-            String[] x = a.trim().split("\\s+");
-            double v = Double.parseDouble(x[0]), w = Double.parseDouble(x[2]);
-            double r = x[1].equals("+") ? v + w : x[1].equals("-") ? v - w : x[1].equals("*") ? v * w : v / w;
-            msg(p, "Hasil: " + r);
-        } catch (Exception e) {
-            msg(p, "Format: angka operator angka ( + - * / )");
+            msg(p, "Hasil: " + evaluate(a));
+        } catch (IllegalArgumentException e) {
+            msg(p, e.getMessage());
         }
     }
 
@@ -121,13 +157,13 @@ public class EasterEggs {
 
     private static void convert(Component p) {
         String s = ask(p, "Masukkan nilai dalam meter:");
-        if (s != null)
-            try {
-                double v = Double.parseDouble(s);
-                msg(p, v + " m = " + (v * 100) + " cm = " + (v / 1000) + " km");
-            } catch (Exception e) {
-                msg(p, "Masukkan angka yang valid.");
-            }
+        if (s == null)
+            return;
+        try {
+            msg(p, convertMeters(s));
+        } catch (IllegalArgumentException e) {
+            msg(p, e.getMessage());
+        }
     }
 
     private static void calendar(Component p) {
