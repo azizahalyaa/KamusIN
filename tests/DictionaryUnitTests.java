@@ -21,7 +21,8 @@ public class DictionaryUnitTests {
         parserRejectsMalformedJson();
         emptyOrBrokenDatasetFailsToLoad();
         dictionaryCleansSpacesBlankMeaningsAndCaseDuplicates();
-        System.out.println("PASS: 7 dictionary unit tests");
+        englishOnlyDatasetCountsSkippedEntries();
+        System.out.println("PASS: 8 dictionary unit tests");
     }
 
     private static void hashMapHandlesCollisionsAndUpdates() {
@@ -130,6 +131,26 @@ public class DictionaryUnitTests {
                 if (suggestion.equalsIgnoreCase("ma")) ma++;
             }
             equals(1, ma, "MA and Ma appear once in suggestions");
+        } finally {
+            Files.deleteIfExists(fixture);
+        }
+    }
+
+    private static void englishOnlyDatasetCountsSkippedEntries() throws Exception {
+        Path fixture = Files.createTempFile("kamusin-english-", ".jsonl");
+        try {
+            Files.write(fixture, Arrays.asList(
+                    "{\"word\":\"calculator\",\"lang_code\":\"en\",\"pos\":\"noun\",\"senses\":[{\"glosses\":[\"calculator\"]}]}"),
+                    StandardCharsets.UTF_8);
+            DictionaryService dictionary = new DictionaryService();
+            try {
+                dictionary.load(fixture.toFile());
+            } catch (IOException expected) {
+                if (!expected.getMessage().contains("1 baris dibaca, 1 dilewati"))
+                    throw new AssertionError("Unexpected message: " + expected.getMessage());
+                return;
+            }
+            throw new AssertionError("English-only dataset should fail to load");
         } finally {
             Files.deleteIfExists(fixture);
         }

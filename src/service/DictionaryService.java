@@ -53,8 +53,10 @@ public class DictionaryService {
                         continue;
                     }
                     String lang = str(o.get("lang_code"));
-                    if (lang != null && !lang.equalsIgnoreCase("id"))
+                    if (lang != null && !lang.equalsIgnoreCase("id")) {
+                        newSkipped++;
                         continue;
+                    }
                     String pos = str(o.get("pos"));
                     List<String> meanings = new ArrayList<String>();
                     Object ss = o.get("senses");
