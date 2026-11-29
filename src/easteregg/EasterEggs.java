@@ -139,18 +139,39 @@ public class EasterEggs {
         msg(p, "Snake mini: gunakan tombol arah pada game sederhana ini.\nVersi latihan: ular bergerak di grid 10x10; tantang dirimu membuat skor 5!\n(Mode demo)");
     }
 
-    private static void ttt(Component p) {
+        private static void ttt(Component p) {
         String[] b = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
         String turn = "X";
         for (int k = 0; k < 9; k++) {
+            // Kotak yang sudah diisi tidak dimasukkan ke daftar pilihan
+            java.util.List<String> available = new ArrayList<>();
+            for (String cell : b) {
+                if (cell.matches("[1-9]")) {
+                    available.add(cell);
+                }
+            }
+            if (available.isEmpty()) {
+                break;
+            }
+            String[] choices = available.toArray(new String[0]);
+
             String v = (String) JOptionPane.showInputDialog(p,
                     "Giliran " + turn + "\n" + b[0] + " | " + b[1] + " | " + b[2] + "\n---------\n" + b[3]
                             + " | " + b[4] + " | " + b[5] + "\n---------\n" + b[6] + " | " + b[7] + " | "
                             + b[8],
-                    "Tic Tac Toe", -1, null, b, b[0]);
+                    "Tic Tac Toe", -1, null, choices, choices[0]);
             if (v == null)
                 return;
-            int i = Integer.parseInt(v) - 1;
+
+            int i;
+            try {
+                i = Integer.parseInt(v) - 1;
+            } catch (NumberFormatException e) {
+                msg(p, "Kotak sudah terisi atau pilihan salah.");
+                k--;
+                continue;
+            }
+
             if (i < 0 || i > 8 || !b[i].matches("[1-9]")) {
                 msg(p, "Kotak sudah terisi atau pilihan salah.");
                 k--;
@@ -183,7 +204,7 @@ public class EasterEggs {
         }
     }
 
-    private static void rps(Component p) {
+       private static void rps(Component p) {
         String u = (String) JOptionPane.showInputDialog(p, "Pilih:", "Suit", -1, null,
                 new String[] { "batu", "gunting", "kertas" }, "batu");
         if (u == null)
@@ -191,9 +212,14 @@ public class EasterEggs {
         String[] a = { "batu", "gunting", "kertas" };
         String c = a[new Random().nextInt(3)];
         int x = Arrays.asList(a).indexOf(u), y = Arrays.asList(a).indexOf(c);
+
+        // Aturan suit: Batu menang lawan Gunting, Gunting menang lawan Kertas, Kertas menang lawan Batu
+        boolean userWins = (x == 0 && y == 1) || (x == 1 && y == 2) || (x == 2 && y == 0);
+
         msg(p, "Komputer: " + c + "\n"
-                + (x == y ? "Seri" : (x - y + 3) % 3 == 1 ? "Kamu menang!" : "Komputer menang!"));
+                + (x == y ? "Seri" : userWins ? "Kamu menang!" : "Komputer menang!"));
     }
+
 
     private static void draw(Component p) {
         JFrame f = new JFrame("Papan Gambar");
