@@ -1,3 +1,4 @@
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +18,11 @@ public class DictionaryUnitTests {
         treeReturnsSortedAndLimitedSuggestions();
         parserReadsNestedValuesAndEscapes();
         dictionaryLoadsAndSearchesAJsonlFixture();
-        System.out.println("PASS: 4 dictionary unit tests");
+        parserRejectsMalformedJson();
+        emptyOrBrokenDatasetFailsToLoad();
+        dictionaryCleansSpacesBlankMeaningsAndCaseDuplicates();
+        englishOnlyDatasetCountsSkippedEntries();
+        System.out.println("PASS: 8 dictionary unit tests");
     }
 
     private static void hashMapHandlesCollisionsAndUpdates() {
@@ -74,6 +79,101 @@ public class DictionaryUnitTests {
         } finally {
             Files.deleteIfExists(fixture);
         }
+    }
+
+    private static void parserRejectsMalformedJson() {
+        rejects("{\"a\":1 \"b\":2}");   // koma antar pasangan hilang
+        rejects("{\"a\" 1}");           // titik dua hilang
+        rejects("{\"a\":1,}");          // koma berlebih di akhir objek
+        rejects("{a:1}");               // kunci tanpa tanda kutip
+        rejects("[1 2]");               // koma antar elemen hilang
+        rejects("[1,2");                // array belum ditutup
+        rejects("{\"a\":tru}");         // literal salah
+        rejects("{\"a\":nope}");        // literal salah
+        rejects("{\"a\":+5}");          // angka diawali plus
+        rejects("{\"a\":01}");          // angka dengan nol di depan
+        rejects("{\"a\":1.}");          // angka titik tanpa digit
+        rejects("{\"a\":\"abc}");       // string belum ditutup
+        rejects("{\"a\":\"\\u12G4\"}"); // escape unicode salah
+        rejects("{\"a\":1}}");          // karakter tambahan
+    }
+
+    private static void emptyOrBrokenDatasetFailsToLoad() throws Exception {
+        Path empty = Files.createTempFile("kamusin-empty-", ".jsonl");
+        Path broken = Files.createTempFile("kamusin-broken-", ".jsonl");
+        try {
+            Files.write(broken, Arrays.asList("{broken", "bukan json"), StandardCharsets.UTF_8);
+            expectLoadFailure(empty);
+            expectLoadFailure(broken);
+        } finally {
+            Files.deleteIfExists(empty);
+            Files.deleteIfExists(broken);
+        }
+    }
+
+    private static void dictionaryCleansSpacesBlankMeaningsAndCaseDuplicates() throws Exception {
+        Path fixture = Files.createTempFile("kamusin-clean-", ".jsonl");
+        try {
+            Files.write(fixture, Arrays.asList(
+                    "{\"word\":\"  makan  \",\"lang_code\":\"id\",\"pos\":\"verb\",\"senses\":[{\"glosses\":[\"eat\"]}]}",
+                    "{\"word\":\"MA\",\"lang_code\":\"id\",\"pos\":\"noun\",\"senses\":[{\"glosses\":[\"mother\"]}]}",
+                    "{\"word\":\"Ma\",\"lang_code\":\"id\",\"pos\":\"noun\",\"senses\":[{\"glosses\":[\"mom\"]}]}",
+                    "{\"word\":\"kosong\",\"lang_code\":\"id\",\"pos\":\"noun\",\"senses\":[{\"glosses\":[\"   \"]}]}"),
+                    StandardCharsets.UTF_8);
+            DictionaryService dictionary = new DictionaryService();
+            dictionary.load(fixture.toFile());
+            if (dictionary.find("makan") == null)
+                throw new AssertionError("Word with spaces around it should be searchable");
+            equals(null, dictionary.find("kosong"), "meaning that is only spaces is rejected");
+            equals(2, dictionary.size(), "MA and Ma are one headword, blank-meaning entry is dropped");
+            int ma = 0;
+            for (String suggestion : dictionary.suggestions("ma")) {
+                if (suggestion.equalsIgnoreCase("ma")) ma++;
+            }
+            equals(1, ma, "MA and Ma appear once in suggestions");
+        } finally {
+            Files.deleteIfExists(fixture);
+        }
+    }
+
+    private static void englishOnlyDatasetCountsSkippedEntries() throws Exception {
+        Path fixture = Files.createTempFile("kamusin-english-", ".jsonl");
+        try {
+            Files.write(fixture, Arrays.asList(
+                    "{\"word\":\"calculator\",\"lang_code\":\"en\",\"pos\":\"noun\",\"senses\":[{\"glosses\":[\"calculator\"]}]}"),
+                    StandardCharsets.UTF_8);
+            DictionaryService dictionary = new DictionaryService();
+            try {
+                dictionary.load(fixture.toFile());
+            } catch (IOException expected) {
+                if (!expected.getMessage().contains("1 baris dibaca, 1 dilewati"))
+                    throw new AssertionError("Unexpected message: " + expected.getMessage());
+                return;
+            }
+            throw new AssertionError("English-only dataset should fail to load");
+        } finally {
+            Files.deleteIfExists(fixture);
+        }
+    }
+
+    private static void rejects(String json) {
+        try {
+            MiniJson.parse(json);
+        } catch (IllegalArgumentException expected) {
+            return;
+        }
+        throw new AssertionError("Malformed JSON should be rejected: " + json);
+    }
+
+    private static void expectLoadFailure(Path file) throws Exception {
+        DictionaryService dictionary = new DictionaryService();
+        try {
+            dictionary.load(file.toFile());
+        } catch (IOException expected) {
+            equals(0, dictionary.size(), "failed load leaves no entries");
+            return;
+        }
+        throw new AssertionError("Empty or broken dataset should fail to load: " + file);
     }
 
     private static void equals(Object expected, Object actual, String check) {
