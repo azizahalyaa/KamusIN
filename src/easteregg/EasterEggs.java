@@ -5,26 +5,35 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 import java.util.function.Consumer;
+import service.DictionaryService;
 
 public class EasterEggs {
-    private static final Map<String, Consumer<Component>> KEYWORDS =
-            Collections.singletonMap("kalkulator", EasterEggs::calc);
+    private static final Map<String, Consumer<Component>> KEYWORDS = new HashMap<>();
 
-    private static final String[] NAMES = { "Kalkulator", "Stopwatch", "Konverter satuan", "Kalender",
-            "Snake", "Tic Tac Toe", "Memory Game", "Batu Gunting Kertas", "Papan gambar", "Pemilih warna",
-            "Penerjemah Morse", "Konverter biner", "Password generator", "Typing speed test" };
+    static {
+        KEYWORDS.put("kalkulator", EasterEggs::calc);
+        KEYWORDS.put("pengukur waktu", EasterEggs::stopwatch);
+        KEYWORDS.put("konversi satuan", EasterEggs::convert);
+        KEYWORDS.put("kalender", EasterEggs::calendar);
+        KEYWORDS.put("ular", EasterEggs::snake);
+        KEYWORDS.put("tiga segaris", EasterEggs::ttt);
+        KEYWORDS.put("ingat pasangan", EasterEggs::memory);
+        KEYWORDS.put("suit", EasterEggs::rps);
+        KEYWORDS.put("batu gunting kertas", EasterEggs::rps);
+        KEYWORDS.put("papan gambar", EasterEggs::draw);
+        KEYWORDS.put("pemilih warna", EasterEggs::color);
+        KEYWORDS.put("sandi morse", EasterEggs::morse);
+        KEYWORDS.put("konversi biner", EasterEggs::binary);
+        KEYWORDS.put("pembuat kata sandi", EasterEggs::password);
+        KEYWORDS.put("uji mengetik", EasterEggs::typing);
+    }
 
-    public static void show(Component parent) {
-        String pick = (String) JOptionPane.showInputDialog(parent, "Pilih mini-app KamusIN:",
-                "KamusIN Easter Eggs", JOptionPane.PLAIN_MESSAGE, null, NAMES, NAMES[0]);
-        if (pick == null)
-            return;
-        int n = Arrays.asList(NAMES).indexOf(pick);
-        open(parent, component -> run(component, n));
+    public static boolean hasKeyword(String word) {
+        return KEYWORDS.containsKey(DictionaryService.normalize(word));
     }
 
     public static void openForWord(Component parent, String word) {
-        Consumer<Component> app = KEYWORDS.get(word.trim().toLowerCase(Locale.ROOT));
+        Consumer<Component> app = KEYWORDS.get(DictionaryService.normalize(word));
         if (app != null)
             open(parent, app);
     }
@@ -34,53 +43,6 @@ public class EasterEggs {
             app.accept(parent);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(parent, "Mini-app tidak dapat dibuka: " + e.getMessage());
-        }
-    }
-
-    private static void run(Component p, int n) {
-        switch (n) {
-        case 0:
-            calc(p);
-            break;
-        case 1:
-            stopwatch(p);
-            break;
-        case 2:
-            convert(p);
-            break;
-        case 3:
-            calendar(p);
-            break;
-        case 4:
-            snake(p);
-            break;
-        case 5:
-            ttt(p);
-            break;
-        case 6:
-            memory(p);
-            break;
-        case 7:
-            rps(p);
-            break;
-        case 8:
-            draw(p);
-            break;
-        case 9:
-            color(p);
-            break;
-        case 10:
-            morse(p);
-            break;
-        case 11:
-            binary(p);
-            break;
-        case 12:
-            password(p);
-            break;
-        case 13:
-            typing(p);
-            break;
         }
     }
 
