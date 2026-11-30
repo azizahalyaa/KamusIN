@@ -42,15 +42,12 @@ final class AwasPanel extends JPanel {
         artwork.setPreferredSize(new Dimension(480, 324));
         artwork.setBackground(BACKGROUND);
         artwork.getAccessibleContext().setAccessibleName("Gambar Awas Ada Sule");
+        artwork.getAccessibleContext().setAccessibleDescription("Awas ada Suleee! Prikitiw!");
         add(artwork, BorderLayout.CENTER);
 
-        JLabel caption = new JLabel("AWAS ADA SULEEE! PRIKITIW!", SwingConstants.CENTER);
-        caption.setForeground(new Color(255, 225, 114));
-        caption.setFont(caption.getFont().deriveFont(Font.BOLD, 21f));
         audioStatus.setForeground(Color.WHITE);
         JPanel footer = new JPanel(new BorderLayout(6, 6));
         footer.setOpaque(false);
-        footer.add(caption, BorderLayout.NORTH);
         footer.add(audioStatus, BorderLayout.CENTER);
         footer.add(MiniTools.button("Putar ulang", this::play), BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
@@ -140,7 +137,7 @@ final class AwasPanel extends JPanel {
     private void paintPhoto(Graphics2D graphics, int width, int height) {
         if (photo == null) {
             graphics.setColor(Color.WHITE);
-            graphics.drawString("Gambar tidak tersedia.", 12, 24);
+            graphics.drawString("Awas ada Suleee! Prikitiw!", 12, 24);
             return;
         }
         Graphics2D picture = (Graphics2D) graphics.create();

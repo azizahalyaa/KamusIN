@@ -8,7 +8,7 @@ import javax.swing.*;
 
 final class CalculatorPanel extends JPanel {
     private final JTextField display = new JTextField(17);
-    private final JLabel status = new JLabel();
+    private final JLabel status = new JLabel(" ");
     private String answer;
 
     CalculatorPanel() {
@@ -18,18 +18,17 @@ final class CalculatorPanel extends JPanel {
         display.getAccessibleContext().setAccessibleName("Ekspresi kalkulator");
         display.addActionListener(event -> calculate());
         display.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent event) { answer = null; }
-            public void removeUpdate(javax.swing.event.DocumentEvent event) { answer = null; }
-            public void changedUpdate(javax.swing.event.DocumentEvent event) { answer = null; }
+            public void insertUpdate(javax.swing.event.DocumentEvent event) { inputChanged(); }
+            public void removeUpdate(javax.swing.event.DocumentEvent event) { inputChanged(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent event) { inputChanged(); }
         });
         add(display, BorderLayout.NORTH);
-        setStatus("Tekan Enter atau = untuk menghitung.");
 
         JPanel controls = new JPanel(new BorderLayout(6, 6));
         JPanel editing = new JPanel(new GridLayout(1, 2, 6, 6));
         editing.add(button("Bersihkan", () -> {
             display.setText("");
-            setStatus("&nbsp;");
+            inputChanged();
         }));
         editing.add(button("Hapus", () -> {
             String text = display.getText();
@@ -61,7 +60,6 @@ final class CalculatorPanel extends JPanel {
         boolean operator = "+-×÷".contains(key);
         String text = answer == null ? display.getText() : operator ? answer : "";
         display.setText(text + key);
-        setStatus("&nbsp;");
         display.requestFocusInWindow();
     }
 
@@ -75,13 +73,13 @@ final class CalculatorPanel extends JPanel {
             display.setText(formatted);
             display.selectAll();
             answer = formatted;
-            setStatus("Hasil: " + formatted);
         } catch (IllegalArgumentException ex) {
-            setStatus(ex.getMessage());
+            status.setText("<html><body width='260'>" + ex.getMessage() + "</body></html>");
         }
     }
 
-    private void setStatus(String message) {
-        status.setText("<html><body width='330'>" + message + "</body></html>");
+    private void inputChanged() {
+        answer = null;
+        status.setText(" ");
     }
 }

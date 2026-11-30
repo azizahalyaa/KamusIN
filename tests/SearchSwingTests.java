@@ -169,10 +169,14 @@ public class SearchSwingTests {
             }
             JTextField display = component(dialog, JTextField.class, null);
             check("48".equals(display.getText()), "Calculator keypad evaluates 12 × 4");
+            JLabel feedback = component(dialog, JLabel.class, null);
+            check(feedback.getText().trim().isEmpty(), "Calculator shows its result only in the display");
             display.setText("1 / 0");
             display.postActionEvent();
-            check(component(dialog, JLabel.class, null).getText().contains("membagi dengan nol"),
+            check(feedback.getText().contains("membagi dengan nol"),
                     "Calculator displays the divide-by-zero error");
+            display.setText("1 + 1");
+            check(feedback.getText().trim().isEmpty(), "Editing clears the previous error");
         } finally {
             dialog.dispose();
         }
