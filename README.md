@@ -13,7 +13,23 @@ javac --release 8 -encoding UTF-8 -d out $files
 if ($LASTEXITCODE -eq 0) { java -cp out Main }
 ```
 
-Tunggu sampai dataset siap, lalu ketik kata bahasa Indonesia dan tekan **Cari** atau **Enter**. Coba `rumah` untuk pencarian biasa. Untuk mencoba Easter egg, cari `kalkulator`. Definisinya akan tampil dan kalkulator langsung terbuka. Mini-app lainnya bisa dibuka lewat menu **14 Mini Apps**.
+Tunggu sampai dataset siap, lalu ketik kata bahasa Indonesia dan tekan **Cari** atau **Enter**. Coba `rumah` untuk pencarian biasa.
+
+## Kata pemicu Easter egg
+
+Cari salah satu kata di bawah untuk membuka mini-app di jendela tersendiri. Entri yang ada di kamus tetap menampilkan definisinya. Kata pemicu juga bisa dibuka jika frasanya tidak ada di dataset.
+
+| Kata yang dicari | Mini-app |
+| --- | --- |
+| `awas` | Foto Sule muncul dengan animasi dan klip suara. Tombol **Putar ulang** mengulang keduanya. |
+| `mobil` | Gambar Chery J6. Tekan **Esc** untuk menutup. |
+| `kalkulator` | Kalkulator dengan tombol angka dan empat operasi dasar. |
+| `pengukur waktu` | Pengukur waktu dengan tombol mulai, jeda, dan reset. |
+| `konversi satuan` | Konversi meter ke sentimeter dan kilometer. |
+| `kalender` | Kalender dengan tombol bulan sebelumnya dan berikutnya. |
+| `ular` | Permainan ular dengan tombol panah, makanan, dan skor. |
+| `tiga segaris` | Tic-tac-toe untuk dua pemain. |
+| `uji mengetik` | Tes mengetik dengan durasi, kecepatan, dan jumlah karakter benar. |
 
 ## Menjalankan tes
 
@@ -22,7 +38,7 @@ Tunggu sampai dataset siap, lalu ketik kata bahasa Indonesia dan tekan **Cari** 
 .\tests\run.cmd
 ```
 
-Perintah pertama menjalankan unit test untuk HashMap, Red-Black Tree, parser JSON, dan layanan kamus dengan data uji kecil. Perintah kedua juga menjalankan tes Swing yang memakai dataset di `resources/`. Saat tes Swing berjalan, jendela aplikasi dan dialog kalkulator akan terbuka sebentar.
+Perintah pertama menjalankan unit test untuk HashMap, Red-Black Tree, parser JSON, dan layanan kamus dengan data uji kecil. Perintah kedua juga menguji pencarian dan jendela mini-app di Swing dengan dataset di `resources/`. Jendela akan terbuka dan tertutup otomatis selama tes.
 
 ## Dataset
 

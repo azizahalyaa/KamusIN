@@ -49,15 +49,10 @@ public class MainWindow extends JFrame {
         result.setWrapStyleWord(true);
         result.setText("Ketik kata bahasa Indonesia, lalu tekan Cari.");
         root.add(new JScrollPane(result), BorderLayout.CENTER);
-        JPanel bottom = new JPanel(new BorderLayout(8, 5));
-        bottom.add(status, BorderLayout.CENTER);
-        JButton apps = new JButton("14 Mini Apps ✦");
-        bottom.add(apps, BorderLayout.EAST);
-        root.add(bottom, BorderLayout.SOUTH);
+        root.add(status, BorderLayout.SOUTH);
         add(root);
         find.addActionListener(e -> search());
         input.addActionListener(e -> search());
-        apps.addActionListener(e -> EasterEggs.show(this));
         input.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             public void insertUpdate(javax.swing.event.DocumentEvent e) {
                 suggest();
@@ -118,15 +113,17 @@ public class MainWindow extends JFrame {
         if (service == null || q.isEmpty())
             return;
         DictionaryEntry e = service.find(q);
-        if (e == null) {
+        if (e != null) {
+            result.setText(e.toDisplayString());
+        } else if (EasterEggs.hasKeyword(q)) {
+            result.setText("Mini-app: " + DictionaryService.clean(q));
+        } else {
             List<String> matches = service.suggestions(q);
             String message = "Kata '" + q + "' belum ditemukan.";
             if (!matches.isEmpty())
                 message += "\n\nSaran kata:\n" + String.join("\n", matches);
             result.setText(message);
-        } else {
-            result.setText(e.toDisplayString());
-            EasterEggs.openForWord(this, e.getWord());
         }
+        EasterEggs.openForWord(this, q);
     }
 }

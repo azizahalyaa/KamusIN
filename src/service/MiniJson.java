@@ -183,8 +183,10 @@ public class MiniJson {
         if (!n.matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?"))
             throw new IllegalArgumentException("Angka JSON tidak valid");
         try {
-            return n.indexOf('.') >= 0 || n.indexOf('e') >= 0 || n.indexOf('E') >= 0 ? Double.valueOf(n)
-                    : Long.valueOf(n);
+            if (n.indexOf('.') >= 0 || n.indexOf('e') >= 0 || n.indexOf('E') >= 0) {
+                return Double.valueOf(n);
+            }
+            return Long.valueOf(n);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Angka JSON tidak valid");
         }

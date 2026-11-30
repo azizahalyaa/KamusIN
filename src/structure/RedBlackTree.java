@@ -122,17 +122,26 @@ public class RedBlackTree {
     }
 
     public List<String> startsWith(String prefix, int limit) {
-        List<String> out = new ArrayList<String>();
-        collect(root, prefix.toLowerCase(), limit, out);
-        return out;
+        List<String> matches = new ArrayList<>();
+        collect(root, prefix, limit, matches);
+        return matches;
     }
 
-    private void collect(Node n, String prefix, int limit, List<String> out) {
-        if (n == null || out.size() >= limit)
+    private void collect(Node node, String prefix, int limit, List<String> matches) {
+        if (node == null || matches.size() >= limit) {
             return;
-        collect(n.left, prefix, limit, out);
-        if (out.size() < limit && n.key.toLowerCase().startsWith(prefix))
-            out.add(n.key);
-        collect(n.right, prefix, limit, out);
+        }
+        boolean matchesPrefix = node.key.regionMatches(true, 0, prefix, 0, prefix.length());
+        int order = node.key.compareToIgnoreCase(prefix);
+        // A matching prefix can continue on both sides of this node.
+        if (matchesPrefix || order > 0) {
+            collect(node.left, prefix, limit, matches);
+        }
+        if (matchesPrefix && matches.size() < limit) {
+            matches.add(node.key);
+        }
+        if (matchesPrefix || order < 0) {
+            collect(node.right, prefix, limit, matches);
+        }
     }
 }
