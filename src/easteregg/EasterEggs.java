@@ -1,10 +1,13 @@
 package easteregg;
 
 import java.awt.Component;
+import java.awt.Image;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import javax.swing.ImageIcon;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import service.DictionaryService;
 
@@ -13,6 +16,7 @@ public final class EasterEggs {
 
     static {
         register("awas", "Awas, ada Sule!", AwasPanel::new);
+        KEYWORDS.put("mobil", new MiniApp("", EasterEggs::carPhoto, true));
         register("kalkulator", "Kalkulator", CalculatorPanel::new);
         register("pengukur waktu", "Pengukur waktu", MiniTools::stopwatch);
         register("konversi satuan", "Konversi satuan",
@@ -27,7 +31,7 @@ public final class EasterEggs {
     }
 
     private static void register(String word, String title, Supplier<? extends JComponent> content) {
-        KEYWORDS.put(word, new MiniApp(title, content));
+        KEYWORDS.put(word, new MiniApp(title, content, false));
     }
 
     public static boolean hasKeyword(String word) {
@@ -40,10 +44,23 @@ public final class EasterEggs {
             return;
         }
         try {
-            MiniAppWindow.show(parent, app.title, app.content);
+            MiniAppWindow.show(parent, app.title, app.content, app.transparent);
         } catch (RuntimeException ex) {
             JOptionPane.showMessageDialog(parent, "Mini-app tidak dapat dibuka: " + ex.getMessage());
         }
+    }
+
+    private static JLabel carPhoto() {
+        ImageIcon photo = new ImageIcon("resources/easteregg/chery-j6.png");
+        if (photo.getIconWidth() <= 0) {
+            throw new IllegalStateException("Gambar Chery J6 tidak dapat dimuat.");
+        }
+        if (photo.getIconWidth() > 640) {
+            photo = new ImageIcon(photo.getImage().getScaledInstance(640, -1, Image.SCALE_SMOOTH));
+        }
+        JLabel picture = new JLabel(photo);
+        picture.getAccessibleContext().setAccessibleName("Chery J6");
+        return picture;
     }
 
     private static final String NUM = "[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)";
@@ -106,10 +123,12 @@ public final class EasterEggs {
     private static final class MiniApp {
         private final String title;
         private final Supplier<? extends JComponent> content;
+        private final boolean transparent;
 
-        private MiniApp(String title, Supplier<? extends JComponent> content) {
+        private MiniApp(String title, Supplier<? extends JComponent> content, boolean transparent) {
             this.title = title;
             this.content = content;
+            this.transparent = transparent;
         }
     }
 }

@@ -22,6 +22,7 @@ Cari salah satu kata di bawah untuk membuka mini-app di jendela tersendiri. Entr
 | Kata yang dicari | Mini-app |
 | --- | --- |
 | `awas` | Foto Sule muncul dengan animasi dan klip suara. Tombol **Putar ulang** mengulang keduanya. |
+| `mobil` | Gambar Chery J6. Tekan **Esc** untuk menutup. |
 | `kalkulator` | Kalkulator dengan tombol angka dan empat operasi dasar. |
 | `pengukur waktu` | Pengukur waktu dengan tombol mulai, jeda, dan reset. |
 | `konversi satuan` | Konversi meter ke sentimeter dan kilometer. |

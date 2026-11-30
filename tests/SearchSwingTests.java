@@ -1,9 +1,12 @@
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.SecondaryLoop;
 import java.awt.Toolkit;
 import java.awt.Window;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.io.File;
@@ -11,12 +14,16 @@ import java.util.TimerTask;
 import javax.imageio.ImageIO;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
+import javax.swing.Action;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JRootPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import ui.MainWindow;
@@ -118,6 +125,7 @@ public class SearchSwingTests {
         checkKeywordWindows();
         checkRemovedKeywords();
         checkAwas();
+        checkCarPhoto();
         checkMiniAppControls();
     }
 
@@ -207,6 +215,42 @@ public class SearchSwingTests {
                 if (child.isShowing()) visible++;
             }
             check(visible == 1, "Repeated search reuses the open app");
+        } finally {
+            dialog.dispose();
+        }
+    }
+
+    private void checkCarPhoto() {
+        input.setText("mobil");
+        check(activeDialog() == null, "Typing mobil alone does not open the photo");
+        JDialog dialog = openApp("mobil", "");
+        try {
+            check(result.getText().startsWith("Kata: mobil"), "Mobil still displays its dictionary entry");
+            Component[] content = dialog.getContentPane().getComponents();
+            check(content.length == 1 && content[0] instanceof JLabel, "The car popup contains one image label");
+            JLabel picture = (JLabel) content[0];
+            check(picture.getIcon() != null && picture.getIcon().getIconWidth() > 0
+                    && (picture.getText() == null || picture.getText().isEmpty()),
+                    "The Chery J6 photo displays without a caption");
+            input.setText("MOBIL");
+            find.doClick(0);
+            check(activeDialog() == dialog, "Searching MOBIL reuses the open photo");
+
+            GraphicsDevice screen = dialog.getGraphicsConfiguration().getDevice();
+            if (screen.isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSLUCENT)) {
+                check(dialog.isUndecorated() && dialog.getBackground().getAlpha() == 0
+                        && !((JComponent) dialog.getContentPane()).isOpaque() && !picture.isOpaque(),
+                        "Only the car image is visible on a transparent window");
+            } else {
+                check(!dialog.isUndecorated(), "Window frame provides a close button without translucency");
+            }
+
+            JRootPane root = dialog.getRootPane();
+            Object escape = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0));
+            Action close = escape == null ? null : root.getActionMap().get(escape);
+            check(close != null, "Escape has a close action");
+            close.actionPerformed(new ActionEvent(root, ActionEvent.ACTION_PERFORMED, "close"));
+            check(!dialog.isDisplayable(), "Escape closes the car popup");
         } finally {
             dialog.dispose();
         }
