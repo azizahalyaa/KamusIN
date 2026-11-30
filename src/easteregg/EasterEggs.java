@@ -12,6 +12,7 @@ public final class EasterEggs {
     private static final Map<String, MiniApp> KEYWORDS = new HashMap<>();
 
     static {
+        register("awas", "Awas, ada Sule!", AwasPanel::new);
         register("kalkulator", "Kalkulator", CalculatorPanel::new);
         register("pengukur waktu", "Pengukur waktu", MiniTools::stopwatch);
         register("konversi satuan", "Konversi satuan",

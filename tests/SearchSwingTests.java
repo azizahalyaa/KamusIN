@@ -4,13 +4,19 @@ import java.awt.GraphicsEnvironment;
 import java.awt.SecondaryLoop;
 import java.awt.Toolkit;
 import java.awt.Window;
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
+import java.io.File;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TimerTask;
+import javax.imageio.ImageIO;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
@@ -112,7 +118,44 @@ public class SearchSwingTests {
         checkCalculator(input::postActionEvent, "Enter displays the definition and opens the calculator");
         checkCalculator(() -> find.doClick(0), "Cari displays the definition and opens the calculator");
         checkKeywordWindows();
+        checkAwas();
         checkMiniAppControls();
+    }
+
+    private void checkAwas() {
+        File assets = new File("resources/easteregg");
+        try (AudioInputStream stream = AudioSystem.getAudioInputStream(new File(assets, "awas.wav"))) {
+            check(stream.getFrameLength() > 0, "Awas includes playable WAV data");
+            check(ImageIO.read(new File(assets, "sule.jpg")) != null, "Awas includes a readable photo");
+        } catch (Exception ex) {
+            throw new AssertionError("Missing or unreadable Awas media", ex);
+        }
+        for (String keyword : new String[]{"Awas", "awas"}) {
+            JDialog dialog = openApp(keyword, "Awas, ada Sule!");
+            try {
+                check(result.getText().startsWith("Kata: awas"), "Awas preserves the dictionary definition");
+                JPanel artwork = namedComponent(dialog, JPanel.class, "Gambar Awas Ada Sule");
+                int start = artworkPixel(artwork);
+                waitOnEdt(650);
+                int finish = artworkPixel(artwork);
+                check(start != finish, "The photo fades in");
+                component(dialog, JButton.class, "Putar ulang").doClick(0);
+                check(artworkPixel(artwork) == start, "Replay starts the photo animation again");
+            } finally {
+                dialog.dispose();
+            }
+        }
+    }
+
+    private static int artworkPixel(JPanel artwork) {
+        BufferedImage capture = new BufferedImage(artwork.getWidth(), artwork.getHeight(), BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics graphics = capture.getGraphics();
+        try {
+            artwork.paint(graphics);
+        } finally {
+            graphics.dispose();
+        }
+        return capture.getRGB(capture.getWidth() / 2, capture.getHeight() / 2);
     }
 
     private void checkCalculator(Runnable submit, String name) {
