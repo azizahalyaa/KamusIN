@@ -20,16 +20,6 @@ public final class EasterEggs {
         register("kalender", "Kalender", MiniTools::calendar);
         register("ular", "Permainan ular", MiniGames::snake);
         register("tiga segaris", "Tiga segaris", MiniGames::ticTacToe);
-        register("ingat pasangan", "Ingat pasangan", MiniGames::memory);
-        register("suit", "Suit", MiniGames::suit);
-        KEYWORDS.put("batu gunting kertas", KEYWORDS.get("suit"));
-        register("papan gambar", "Papan gambar", MiniTools::draw);
-        register("pemilih warna", "Pemilih warna", MiniTools::color);
-        register("sandi morse", "Sandi Morse",
-                () -> MiniTools.form("Teks (huruf A-Z dan angka 0-9)", "Ubah ke Morse", MiniTools::toMorse));
-        register("konversi biner", "Konversi biner",
-                () -> MiniTools.form("Teks (UTF-8)", "Ubah ke biner", MiniTools::toBinary));
-        register("pembuat kata sandi", "Pembuat kata sandi", MiniTools::password);
         register("uji mengetik", "Uji mengetik", MiniTools::typing);
     }
 

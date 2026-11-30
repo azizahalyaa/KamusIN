@@ -4,8 +4,6 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayDeque;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Deque;
 import java.util.Random;
 import javax.swing.*;
@@ -20,32 +18,6 @@ final class MiniGames {
 
     static JPanel ticTacToe() {
         return new TicTacToePanel();
-    }
-
-    static JPanel memory() {
-        return new MemoryPanel();
-    }
-
-    static JPanel suit() {
-        String[] choices = {"Batu", "Gunting", "Kertas"};
-        Random random = new Random();
-        JLabel outcome = new JLabel("Pilih Batu, Gunting, atau Kertas.", SwingConstants.CENTER);
-        JPanel buttons = new JPanel(new GridLayout(1, 3, 6, 6));
-        for (int i = 0; i < choices.length; i++) {
-            int player = i;
-            buttons.add(MiniTools.button(choices[i], () -> {
-                int computer = random.nextInt(choices.length);
-                boolean wins = (player == 0 && computer == 1) || (player == 1 && computer == 2)
-                        || (player == 2 && computer == 0);
-                String result = player == computer ? "Seri." : wins ? "Kamu menang!" : "Komputer menang!";
-                outcome.setText("Komputer: " + choices[computer] + ". " + result);
-            }));
-        }
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        outcome.setPreferredSize(new Dimension(310, 35));
-        panel.add(outcome, BorderLayout.CENTER);
-        panel.add(buttons, BorderLayout.SOUTH);
-        return panel;
     }
 
     private static final class TicTacToePanel extends JPanel {
@@ -103,84 +75,6 @@ final class MiniGames {
                 cell.setText("");
                 cell.setEnabled(true);
             }
-        }
-    }
-
-    private static final class MemoryPanel extends JPanel {
-        private final String[] cards = {"Apel", "Apel", "Buku", "Buku", "Kopi", "Kopi", "Bunga", "Bunga"};
-        private final JButton[] buttons = new JButton[cards.length];
-        private final JLabel status = new JLabel("Buka dua kartu untuk mencari pasangan.", SwingConstants.CENTER);
-        private final Timer hide = new Timer(650, event -> hidePair());
-        private int first = -1;
-        private int second = -1;
-        private int pairs;
-        private int attempts;
-
-        private MemoryPanel() {
-            super(new BorderLayout(6, 6));
-            hide.setRepeats(false);
-            JPanel grid = new JPanel(new GridLayout(2, 4, 5, 5));
-            grid.setPreferredSize(new Dimension(360, 130));
-            for (int i = 0; i < cards.length; i++) {
-                int index = i;
-                buttons[i] = MiniTools.button("?", () -> flip(index));
-                buttons[i].getAccessibleContext().setAccessibleName("Kartu " + (index + 1));
-                grid.add(buttons[i]);
-            }
-            add(status, BorderLayout.NORTH);
-            add(grid, BorderLayout.CENTER);
-            add(MiniTools.button("Acak ulang", this::reset), BorderLayout.SOUTH);
-            reset();
-        }
-
-        private void flip(int index) {
-            if (second >= 0) {
-                return;
-            }
-            buttons[index].setText(cards[index]);
-            buttons[index].setEnabled(false);
-            if (first < 0) {
-                first = index;
-                return;
-            }
-            attempts++;
-            if (cards[first].equals(cards[index])) {
-                pairs++;
-                first = -1;
-                status.setText(pairs == cards.length / 2
-                        ? "Semua pasangan ditemukan dalam " + attempts + " percobaan."
-                        : "Pasangan ditemukan: " + pairs + " / " + cards.length / 2);
-            } else {
-                second = index;
-                status.setText("Belum cocok. Coba pasangan lain.");
-                hide.start();
-            }
-        }
-
-        private void hidePair() {
-            for (int index : new int[]{first, second}) {
-                buttons[index].setText("?");
-                buttons[index].setEnabled(true);
-            }
-            first = second = -1;
-        }
-
-        private void reset() {
-            hide.stop();
-            first = second = -1;
-            attempts = pairs = 0;
-            Collections.shuffle(Arrays.asList(cards));
-            status.setText("Buka dua kartu untuk mencari pasangan.");
-            for (JButton button : buttons) {
-                button.setText("?");
-                button.setEnabled(true);
-            }
-        }
-
-        @Override
-        public void removeNotify() {
-            hide.stop();
-            super.removeNotify();
         }
     }
 

@@ -1,11 +1,6 @@
 package easteregg;
 
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.image.BufferedImage;
-import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -15,14 +10,6 @@ import javax.swing.*;
 
 final class MiniTools {
     private static final Locale INDONESIAN = Locale.forLanguageTag("id-ID");
-    private static final String MORSE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    private static final String[] MORSE = {
-            ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--", "-.",
-            "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--..", "-----",
-            ".----", "..---", "...--", "....-", ".....", "-....", "--...", "---..", "----."
-    };
-    private static final String PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-
     private MiniTools() {
     }
 
@@ -60,82 +47,12 @@ final class MiniTools {
         return panel;
     }
 
-    static String toMorse(String text) {
-        StringBuilder output = new StringBuilder();
-        for (char letter : text.trim().toUpperCase(Locale.ROOT).toCharArray()) {
-            if (output.length() > 0) {
-                output.append(' ');
-            }
-            int index = MORSE_ALPHABET.indexOf(letter);
-            output.append(index >= 0 ? MORSE[index] : Character.isWhitespace(letter) ? "/" : "?");
-        }
-        return output.toString();
-    }
-
-    static String toBinary(String text) {
-        StringBuilder output = new StringBuilder();
-        for (byte value : text.getBytes(StandardCharsets.UTF_8)) {
-            if (output.length() > 0) {
-                output.append(' ');
-            }
-            String bits = Integer.toBinaryString(value & 0xff);
-            output.append("00000000", 0, 8 - bits.length()).append(bits);
-        }
-        return output.toString();
-    }
-
     static JPanel stopwatch() {
         return new StopwatchPanel();
     }
 
     static JPanel calendar() {
         return new CalendarPanel();
-    }
-
-    static JPanel draw() {
-        return new DrawingPanel();
-    }
-
-    static JPanel color() {
-        JColorChooser chooser = new JColorChooser(Color.BLUE);
-        JLabel value = new JLabel();
-        Runnable refresh = () -> {
-            Color color = chooser.getColor();
-            value.setText(String.format("RGB %d, %d, %d  |  #%02X%02X%02X", color.getRed(), color.getGreen(),
-                    color.getBlue(), color.getRed(), color.getGreen(), color.getBlue()));
-        };
-        chooser.getSelectionModel().addChangeListener(event -> refresh.run());
-        refresh.run();
-        JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.add(chooser, BorderLayout.CENTER);
-        panel.add(value, BorderLayout.SOUTH);
-        return panel;
-    }
-
-    static JPanel password() {
-        SecureRandom random = new SecureRandom();
-        JTextField output = new JTextField(24);
-        output.setEditable(false);
-        output.getAccessibleContext().setAccessibleName("Kata sandi");
-        JSpinner length = new JSpinner(new SpinnerNumberModel(16, 8, 64, 1));
-        JLabel label = new JLabel("Panjang");
-        label.setLabelFor(length);
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING, 6, 0));
-        actions.add(label);
-        actions.add(length);
-        actions.add(button("Buat kata sandi", () -> {
-            StringBuilder password = new StringBuilder();
-            for (int i = 0; i < (Integer) length.getValue(); i++) {
-                password.append(PASSWORD_CHARS.charAt(random.nextInt(PASSWORD_CHARS.length())));
-            }
-            output.setText(password.toString());
-            output.requestFocusInWindow();
-            output.selectAll();
-        }));
-        JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.add(actions, BorderLayout.NORTH);
-        panel.add(output, BorderLayout.CENTER);
-        return panel;
     }
 
     static JPanel typing() {
@@ -237,75 +154,6 @@ final class MiniTools {
             }
             days.revalidate();
             days.repaint();
-        }
-    }
-
-    private static final class DrawingPanel extends JPanel {
-        private final BufferedImage surface = new BufferedImage(430, 270, BufferedImage.TYPE_INT_RGB);
-        private final JPanel canvas;
-        private Color ink = Color.BLACK;
-
-        private DrawingPanel() {
-            super(new BorderLayout(6, 6));
-            canvas = new JPanel() {
-                @Override
-                protected void paintComponent(Graphics graphics) {
-                    super.paintComponent(graphics);
-                    graphics.drawImage(surface, 0, 0, null);
-                }
-            };
-            canvas.setPreferredSize(new Dimension(surface.getWidth(), surface.getHeight()));
-            MouseAdapter brush = new MouseAdapter() {
-                private Point last;
-
-                @Override
-                public void mousePressed(MouseEvent event) {
-                    if (SwingUtilities.isLeftMouseButton(event)) {
-                        last = event.getPoint();
-                        paintTo(last);
-                    }
-                }
-
-                @Override
-                public void mouseDragged(MouseEvent event) {
-                    if (last != null) {
-                        paintTo(event.getPoint());
-                    }
-                }
-
-                @Override
-                public void mouseReleased(MouseEvent event) {
-                    last = null;
-                }
-
-                private void paintTo(Point point) {
-                    Graphics2D graphics = surface.createGraphics();
-                    graphics.setColor(ink);
-                    graphics.setStroke(new BasicStroke(4, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                    graphics.drawLine(last.x, last.y, point.x, point.y);
-                    graphics.dispose();
-                    last = point;
-                    canvas.repaint();
-                }
-            };
-            canvas.addMouseListener(brush);
-            canvas.addMouseMotionListener(brush);
-            add(canvas, BorderLayout.CENTER);
-            JPanel tools = new JPanel(new FlowLayout(FlowLayout.LEADING, 6, 0));
-            tools.add(button("Hitam", () -> ink = Color.BLACK));
-            tools.add(button("Biru", () -> ink = new Color(32, 99, 175)));
-            tools.add(button("Merah", () -> ink = new Color(178, 54, 58)));
-            tools.add(button("Hapus gambar", this::clear));
-            add(tools, BorderLayout.SOUTH);
-            clear();
-        }
-
-        private void clear() {
-            Graphics2D graphics = surface.createGraphics();
-            graphics.setColor(Color.WHITE);
-            graphics.fillRect(0, 0, surface.getWidth(), surface.getHeight());
-            graphics.dispose();
-            canvas.repaint();
         }
     }
 

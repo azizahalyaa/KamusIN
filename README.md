@@ -28,13 +28,6 @@ Cari salah satu kata di bawah untuk membuka mini-app di jendela tersendiri. Entr
 | `kalender` | Kalender dengan tombol bulan sebelumnya dan berikutnya. |
 | `ular` | Permainan ular dengan tombol panah, makanan, dan skor. |
 | `tiga segaris` | Tic-tac-toe untuk dua pemain. |
-| `ingat pasangan` | Permainan mencocokkan kartu. |
-| `suit` atau `batu gunting kertas` | Batu, gunting, kertas melawan komputer. |
-| `papan gambar` | Kanvas untuk menggambar dengan tetikus. |
-| `pemilih warna` | Pemilih warna dengan nilai RGB dan heksadesimal. |
-| `sandi morse` | Konversi huruf A–Z dan angka ke Morse. |
-| `konversi biner` | Konversi teks ke representasi biner UTF-8. |
-| `pembuat kata sandi` | Generator kata sandi dengan panjang yang bisa dipilih. |
 | `uji mengetik` | Tes mengetik dengan durasi, kecepatan, dan jumlah karakter benar. |
 
 ## Menjalankan tes
