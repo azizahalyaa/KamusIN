@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import model.DictionaryEntry;
@@ -49,6 +50,17 @@ public class DictionaryUnitTests {
                 "sorted suggestions with no exact duplicates");
         equals(Arrays.asList("main", "makan"), tree.startsWith("MA", 2), "prefix ignores case and honors limit");
         equals(0, tree.startsWith("zz", 5).size(), "unknown prefix");
+        equals(Arrays.asList("main", "makan", "mata", "mau", "rumah"), tree.startsWith("", 10),
+                "empty prefix returns words in order");
+        equals(0, tree.startsWith("ma", 0).size(), "zero limit");
+        tree.insert("IKAN");
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            equals(Arrays.asList("IKAN"), tree.startsWith("ik", 10), "prefix ignores system locale");
+        } finally {
+            Locale.setDefault(previous);
+        }
     }
 
     private static void parserReadsNestedValuesAndEscapes() {
@@ -56,6 +68,8 @@ public class DictionaryUnitTests {
         List<?> senses = (List<?>) parsed.get("senses");
         Map<?, ?> sense = (Map<?, ?>) senses.get(0);
         equals(Arrays.asList("café\ncoffee"), sense.get("glosses"), "nested JSON and escaped text");
+        equals(9007199254740993L, MiniJson.parse("9007199254740993"), "large integer keeps its precision");
+        equals(1.25, MiniJson.parse("1.25"), "decimal is parsed as a double");
     }
 
     private static void dictionaryLoadsAndSearchesAJsonlFixture() throws Exception {
@@ -76,6 +90,19 @@ public class DictionaryUnitTests {
             equals(Arrays.asList("calculator", "calculating machine"), entry.getSenses().get(0).getMeanings(),
                     "duplicate definitions are removed");
             equals(null, dictionary.find("calculator"), "English entry is filtered out");
+            equals(4, dictionary.getLines(), "lines read");
+            equals(2, dictionary.getAccepted(), "valid lines counted");
+            equals(2, dictionary.getSkipped(), "malformed and non-Indonesian lines counted");
+
+            Files.write(fixture, Arrays.asList("{broken"), StandardCharsets.UTF_8);
+            try {
+                dictionary.load(fixture.toFile());
+                throw new AssertionError("Expected malformed replacement dataset to fail");
+            } catch (IOException expected) {
+                equals(entry, dictionary.find("kalkulator"), "failed reload keeps the previous entry");
+                equals(Arrays.asList("kalkulator"), dictionary.suggestions("kal"), "failed reload keeps the index");
+                equals(4, dictionary.getLines(), "failed reload keeps the previous counts");
+            }
         } finally {
             Files.deleteIfExists(fixture);
         }

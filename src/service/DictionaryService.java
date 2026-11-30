@@ -21,81 +21,63 @@ public class DictionaryService {
         return clean(s).toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * Memuat dataset JSONL. Kalau file kosong atau tidak ada satu pun entri valid,
-     * method ini melempar IOException (status "gagal") dan data lama tidak diubah.
-     */
-    @SuppressWarnings("unchecked")
     public void load(File file) throws IOException {
-        // Bangun ke struktur baru dulu; baru dipakai kalau hasilnya valid.
-        ManualHashMap<DictionaryEntry> newMap = new ManualHashMap<DictionaryEntry>();
+        ManualHashMap<DictionaryEntry> newMap = new ManualHashMap<>();
         RedBlackTree newTree = new RedBlackTree();
-        int newLines = 0, newAccepted = 0, newSkipped = 0;
+        int newLines = 0;
+        int newAccepted = 0;
 
-        BufferedReader br = new BufferedReader(
-                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
-        try {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
             String line;
-            while ((line = br.readLine()) != null) {
-                if (line.trim().isEmpty())
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) {
                     continue;
-                newLines++;
-                try {
-                    Object obj = MiniJson.parse(line);
-                    if (!(obj instanceof Map)) {
-                        newSkipped++;
-                        continue;
-                    }
-                    Map<String, Object> o = (Map<String, Object>) obj;
-                    String word = clean(str(o.get("word")));
-                    if (word.isEmpty()) {
-                        newSkipped++;
-                        continue;
-                    }
-                    String lang = str(o.get("lang_code"));
-                    if (lang != null && !lang.equalsIgnoreCase("id")) {
-                        newSkipped++;
-                        continue;
-                    }
-                    String pos = str(o.get("pos"));
-                    List<String> meanings = new ArrayList<String>();
-                    Object ss = o.get("senses");
-                    if (ss instanceof List)
-                        for (Object so : (List<?>) ss)
-                            if (so instanceof Map) {
-                                Object gl = ((Map<?, ?>) so).get("glosses");
-                                if (gl instanceof List)
-                                    for (Object g : (List<?>) gl)
-                                        if (g instanceof String && !clean((String) g).isEmpty())
-                                            meanings.add(((String) g).trim());
-                            }
-                    if (meanings.isEmpty()) {
-                        newSkipped++;
-                        continue;
-                    }
-                    String key = normalize(word);
-                    DictionaryEntry e = newMap.get(key);
-                    if (e == null) {
-                        e = new DictionaryEntry(word);
-                        newTree.insert(word); // sekali per kata, jadi MA dan Ma tidak dobel
-                    }
-                    e.addSense(pos, meanings);
-                    newMap.put(key, e);
-                    newAccepted++;
-                } catch (RuntimeException ex) {
-                    newSkipped++;
                 }
+                newLines++;
+                Object row;
+                try {
+                    row = MiniJson.parse(line);
+                } catch (IllegalArgumentException ex) {
+                    continue;
+                }
+                if (!(row instanceof Map)) {
+                    continue;
+                }
+
+                Map<?, ?> record = (Map<?, ?>) row;
+                String word = clean(str(record.get("word")));
+                String language = str(record.get("lang_code"));
+                if (word.isEmpty() || (language != null && !language.equalsIgnoreCase("id"))) {
+                    continue;
+                }
+                List<String> meanings = readMeanings(record.get("senses"));
+                if (meanings.isEmpty()) {
+                    continue;
+                }
+
+                String key = normalize(word);
+                DictionaryEntry entry = newMap.get(key);
+                if (entry == null) {
+                    entry = new DictionaryEntry(word);
+                    newMap.put(key, entry);
+                    newTree.insert(word);
+                }
+                entry.addSense(str(record.get("pos")), meanings);
+                newAccepted++;
             }
-        } finally {
-            br.close();
         }
 
-        if (newMap.size() == 0) {
-            if (newLines == 0)
+        int newSkipped = newLines - newAccepted;
+        if (newAccepted == 0) {
+            if (newLines == 0) {
                 throw new IOException("File dataset kosong");
+            }
             throw new IOException("Dataset tidak punya entri valid (" + newLines + " baris dibaca, "
                     + newSkipped + " dilewati)");
         }
+
+        // Keep the previous dataset if the replacement could not be loaded.
         map = newMap;
         tree = newTree;
         lines = newLines;
@@ -103,8 +85,31 @@ public class DictionaryService {
         skipped = newSkipped;
     }
 
-    private String str(Object o) {
-        return o instanceof String ? (String) o : null;
+    private static List<String> readMeanings(Object senses) {
+        List<String> meanings = new ArrayList<>();
+        if (!(senses instanceof List)) {
+            return meanings;
+        }
+        for (Object sense : (List<?>) senses) {
+            if (!(sense instanceof Map)) {
+                continue;
+            }
+            Object glosses = ((Map<?, ?>) sense).get("glosses");
+            if (!(glosses instanceof List)) {
+                continue;
+            }
+            for (Object gloss : (List<?>) glosses) {
+                if (gloss instanceof String && !clean((String) gloss).isEmpty()) {
+                    meanings.add(((String) gloss).trim());
+                }
+            }
+        }
+        return meanings;
+    }
+
+
+    private static String str(Object value) {
+        return value instanceof String ? (String) value : null;
     }
 
     public DictionaryEntry find(String word) {

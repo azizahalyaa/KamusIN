@@ -57,14 +57,32 @@ public final class EasterEggs {
         if (!m.matches())
             throw new IllegalArgumentException(
                     "Format tidak valid. Gunakan: angka operator angka, contoh 12 * 4 (operator: + - * /).");
-        double v = parseFinite(m.group(1)), w = parseFinite(m.group(3));
-        char op = m.group(2).charAt(0);
-        if (op == '/' && w == 0)
-            throw new IllegalArgumentException("Tidak bisa membagi dengan nol.");
-        double r = op == '+' ? v + w : op == '-' ? v - w : op == '*' ? v * w : v / w;
-        if (Double.isNaN(r) || Double.isInfinite(r))
+        double left = parseFinite(m.group(1));
+        double right = parseFinite(m.group(3));
+        double result;
+        switch (m.group(2)) {
+            case "+":
+                result = left + right;
+                break;
+            case "-":
+                result = left - right;
+                break;
+            case "*":
+                result = left * right;
+                break;
+            case "/":
+                if (right == 0) {
+                    throw new IllegalArgumentException("Tidak bisa membagi dengan nol.");
+                }
+                result = left / right;
+                break;
+            default:
+                throw new IllegalArgumentException("Operator tidak valid.");
+        }
+        if (!Double.isFinite(result)) {
             throw new IllegalArgumentException("Hasil terlalu besar untuk ditampilkan.");
-        return r;
+        }
+        return result;
     }
 
     public static double parseFinite(String s) {
