@@ -94,14 +94,7 @@ public class EasterEggs {
     }
 
     private static void calc(Component p) {
-        String a = ask(p, "Masukkan operasi sederhana (contoh 12 * 4):");
-        if (a == null)
-            return;
-        try {
-            msg(p, "Hasil: " + evaluate(a));
-        } catch (IllegalArgumentException e) {
-            msg(p, e.getMessage());
-        }
+        MiniAppWindow.show(p, "Kalkulator", CalculatorPanel::new);
     }
 
     private static void stopwatch(Component p) {

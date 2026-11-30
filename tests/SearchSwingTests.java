@@ -7,11 +7,9 @@ import java.util.TimerTask;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.Timer;
 import ui.MainWindow;
 
 public class SearchSwingTests {
@@ -111,27 +109,29 @@ public class SearchSwingTests {
     }
 
     private void checkCalculator(Runnable submit, String name) {
-        String[] visible = {"", ""};
-        Timer closeDialog = new Timer(30, event -> {
-            JOptionPane pane = activeDialog();
-            if (pane == null) return;
-            visible[0] = String.valueOf(pane.getMessage());
-            visible[1] = result.getText();
-            pane.setValue(JOptionPane.CANCEL_OPTION);
-        });
-        closeDialog.start();
+        submit.run();
+        JDialog dialog = activeDialog();
+        check(dialog != null && "Kalkulator".equals(dialog.getTitle())
+                && result.getText().startsWith("Kata: kalkulator"), name);
         try {
-            submit.run();
+            for (String button : new String[]{"1", "2", "×", "4", "="}) {
+                component(dialog, JButton.class, button).doClick(0);
+            }
+            JTextField display = component(dialog, JTextField.class, null);
+            check("48".equals(display.getText()), "Calculator keypad evaluates 12 × 4");
+            display.setText("1 / 0");
+            display.postActionEvent();
+            check(component(dialog, JLabel.class, null).getText().contains("membagi dengan nol"),
+                    "Calculator displays the divide-by-zero error");
         } finally {
-            closeDialog.stop();
+            dialog.dispose();
         }
-        check(visible[0].contains("Masukkan operasi sederhana") && visible[1].startsWith("Kata: kalkulator"), name);
     }
 
-    private static JOptionPane activeDialog() {
+    private static JDialog activeDialog() {
         for (Window window : Window.getWindows()) {
             if (window instanceof JDialog && window.isShowing()) {
-                return component(window, JOptionPane.class, null);
+                return (JDialog) window;
             }
         }
         return null;
