@@ -98,32 +98,16 @@ public class EasterEggs {
     }
 
     private static void stopwatch(Component p) {
-        final long start = System.currentTimeMillis();
-        final javax.swing.Timer t = new javax.swing.Timer(100, e -> {
-        });
-        JOptionPane pane = new JOptionPane("Tekan OK untuk menghentikan stopwatch.",
-                JOptionPane.INFORMATION_MESSAGE);
-        JDialog d = pane.createDialog(p, "Stopwatch");
-        t.start();
-        d.setVisible(true);
-        t.stop();
-        msg(p, "Waktu: " + ((System.currentTimeMillis() - start) / 1000.0) + " detik");
+        MiniAppWindow.show(p, "Pengukur waktu", MiniTools::stopwatch);
     }
 
     private static void convert(Component p) {
-        String s = ask(p, "Masukkan nilai dalam meter:");
-        if (s == null)
-            return;
-        try {
-            msg(p, convertMeters(s));
-        } catch (IllegalArgumentException e) {
-            msg(p, e.getMessage());
-        }
+        MiniAppWindow.show(p, "Konversi satuan",
+                () -> MiniTools.form("Jarak dalam meter", "Konversi", EasterEggs::convertMeters));
     }
 
     private static void calendar(Component p) {
-        java.time.LocalDate d = java.time.LocalDate.now();
-        msg(p, "Tanggal hari ini: " + d + "\n" + d.getDayOfWeek());
+        MiniAppWindow.show(p, "Kalender", MiniTools::calendar);
     }
 
     private static void snake(Component p) {
@@ -213,84 +197,28 @@ public class EasterEggs {
 
 
     private static void draw(Component p) {
-        JFrame f = new JFrame("Papan Gambar");
-        f.setSize(500, 350);
-        f.setLocationRelativeTo(p);
-        JPanel panel = new JPanel() {
-            java.util.List<Point> pts = new ArrayList<Point>();
-            {
-                addMouseMotionListener(new MouseMotionAdapter() {
-                    public void mouseDragged(MouseEvent e) {
-                        pts.add(e.getPoint());
-                        repaint();
-                    }
-                });
-            }
-
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                for (Point q : pts)
-                    g.fillOval(q.x, q.y, 5, 5);
-            }
-        };
-        f.add(panel);
-        f.setVisible(true);
+        MiniAppWindow.show(p, "Papan gambar", MiniTools::draw);
     }
 
     private static void color(Component p) {
-        Color c = JColorChooser.showDialog(p, "Pilih warna", Color.BLUE);
-        if (c != null)
-            msg(p, "RGB: " + c.getRed() + ", " + c.getGreen() + ", " + c.getBlue());
+        MiniAppWindow.show(p, "Pemilih warna", MiniTools::color);
     }
 
     private static void morse(Component p) {
-        String s = ask(p, "Masukkan teks untuk diubah ke Morse:");
-        if (s == null)
-            return;
-        String abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        String[] m = { ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..",
-                "--", "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--",
-                "--..", "-----", ".----", "..---", "...--", "....-", ".....", "-....", "--...", "---..",
-                "----." };
-        StringBuilder b = new StringBuilder();
-        for (char ch : s.toUpperCase().toCharArray()) {
-            int i = abc.indexOf(ch);
-            b.append(i >= 0 ? m[i] : "/").append(' ');
-        }
-        msg(p, b.toString());
+        MiniAppWindow.show(p, "Sandi Morse",
+                () -> MiniTools.form("Teks (huruf A-Z dan angka 0-9)", "Ubah ke Morse", MiniTools::toMorse));
     }
 
     private static void binary(Component p) {
-        String s = ask(p, "Masukkan teks untuk dikonversi ke biner:");
-        if (s == null)
-            return;
-        StringBuilder b = new StringBuilder();
-        for (char c : s.toCharArray())
-            b.append(String.format("%8s", Integer.toBinaryString(c)).replace(' ', '0')).append(' ');
-        msg(p, b.toString());
+        MiniAppWindow.show(p, "Konversi biner",
+                () -> MiniTools.form("Teks (UTF-8)", "Ubah ke biner", MiniTools::toBinary));
     }
 
     private static void password(Component p) {
-        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-        Random r = new Random();
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < 16; i++)
-            b.append(chars.charAt(r.nextInt(chars.length())));
-        msg(p, "Password acak (16 karakter):\n" + b);
+        MiniAppWindow.show(p, "Pembuat kata sandi", MiniTools::password);
     }
 
     private static void typing(Component p) {
-        String target = "KamusIN membantu belajar kosakata bahasa Inggris.";
-        String s = ask(p, "Ketik kalimat berikut secepat mungkin:\n\n" + target);
-        if (s != null)
-            msg(p, "Jumlah karakter benar: " + common(s, target) + " / " + target.length());
-    }
-
-    private static int common(String a, String b) {
-        int n = 0;
-        for (int i = 0; i < Math.min(a.length(), b.length()); i++)
-            if (a.charAt(i) == b.charAt(i))
-                n++;
-        return n;
+        MiniAppWindow.show(p, "Uji mengetik", MiniTools::typing);
     }
 }
