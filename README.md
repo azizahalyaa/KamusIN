@@ -56,3 +56,13 @@ Teks entri berasal dari kontributor [Wiktionary](https://en.wiktionary.org/) dan
 - `src/model/` menyimpan entri, kelas kata, dan artinya.
 - `src/easteregg/` berisi mini-app dan pemetaan kata pemicunya.
 - `tests/` berisi unit test, tes Swing, dan runner Windows.
+
+## Kelompok 5
+
+| Nama | NIM |
+| --- | --- |
+| Azizah Alya | 11251011 |
+| Desy Adelina R | 11251015 |
+| Evi Juarsa | 11251045 |
+| Maelinda Safiraiidah | 11251053 |
+| Nayla Fitri | 11251077 |
