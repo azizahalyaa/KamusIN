@@ -2,47 +2,37 @@ package easteregg;
 
 import java.awt.Component;
 import java.awt.Image;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.Supplier;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import service.DictionaryService;
+import model.DictionaryEntry;
+import structure.ManualHashMap;
 
 public final class EasterEggs {
-    private static final Map<String, MiniApp> KEYWORDS = new HashMap<>();
-
-    static {
-        register("awas", "Awas, ada Sule!", AwasPanel::new);
-        KEYWORDS.put("mobil", new MiniApp("", EasterEggs::carPhoto, true));
-        register("kalkulator", "Kalkulator", CalculatorPanel::new);
-        register("pengukur waktu", "Pengukur waktu", MiniTools::stopwatch);
-        register("konversi satuan", "Konversi satuan",
+    public static void register(ManualHashMap<DictionaryEntry, MiniApp> dictionary) {
+        register(dictionary, "awas", "Awas, ada Sule!", AwasPanel::new);
+        dictionary.putGimmick("mobil", new MiniApp("", EasterEggs::carPhoto, true));
+        register(dictionary, "kalkulator", "Kalkulator", CalculatorPanel::new);
+        register(dictionary, "pengukur waktu", "Pengukur waktu", MiniTools::stopwatch);
+        register(dictionary, "konversi satuan", "Konversi satuan",
                 () -> MiniTools.form("Jarak dalam meter", "Konversi", EasterEggs::convertMeters));
-        register("kalender", "Kalender", MiniTools::calendar);
-        register("ular", "Permainan ular", MiniGames::snake);
-        register("tiga segaris", "Tiga segaris", MiniGames::ticTacToe);
-        register("uji mengetik", "Uji mengetik", MiniTools::typing);
+        register(dictionary, "kalender", "Kalender", MiniTools::calendar);
+        register(dictionary, "ular", "Permainan ular", MiniGames::snake);
+        register(dictionary, "tiga segaris", "Tiga segaris", MiniGames::ticTacToe);
+        register(dictionary, "uji mengetik", "Uji mengetik", MiniTools::typing);
     }
 
     private EasterEggs() {
     }
 
-    private static void register(String word, String title, Supplier<? extends JComponent> content) {
-        KEYWORDS.put(word, new MiniApp(title, content, false));
+    private static void register(ManualHashMap<DictionaryEntry, MiniApp> dictionary, String word,
+            String title, Supplier<? extends JComponent> content) {
+        dictionary.putGimmick(word, new MiniApp(title, content, false));
     }
 
-    public static boolean hasKeyword(String word) {
-        return KEYWORDS.containsKey(DictionaryService.normalize(word));
-    }
-
-    public static void openForWord(Component parent, String word) {
-        MiniApp app = KEYWORDS.get(DictionaryService.normalize(word));
-        if (app == null) {
-            return;
-        }
+    public static void open(Component parent, MiniApp app) {
         try {
             MiniAppWindow.show(parent, app.title, app.content, app.transparent);
         } catch (RuntimeException ex) {
@@ -120,7 +110,7 @@ public final class EasterEggs {
         return v + " m = " + cm + " cm = " + km + " km";
     }
 
-    private static final class MiniApp {
+    public static final class MiniApp {
         private final String title;
         private final Supplier<? extends JComponent> content;
         private final boolean transparent;

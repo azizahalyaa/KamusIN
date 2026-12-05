@@ -27,7 +27,7 @@ public class DictionaryUnitTests {
     }
 
     private static void hashMapHandlesCollisionsAndUpdates() {
-        ManualHashMap<Integer> map = new ManualHashMap<>();
+        ManualHashMap<Integer, String> map = new ManualHashMap<>();
         map.put("Aa", 1);
         map.put("BB", 2);
         for (int i = 0; i < 5000; i++) {
@@ -42,7 +42,7 @@ public class DictionaryUnitTests {
     }
 
     private static void treeReturnsSortedAndLimitedSuggestions() {
-        RedBlackTree tree = new RedBlackTree();
+        RedBlackTree<Void, Void> tree = new RedBlackTree<>();
         for (String word : Arrays.asList("rumah", "mau", "makan", "main", "mata", "makan")) {
             tree.insert(word);
         }
