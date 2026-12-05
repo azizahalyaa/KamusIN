@@ -1,46 +1,82 @@
 package structure;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Red-Black Tree manual untuk indeks alfabetis dan pencarian prefix. */
-public class RedBlackTree {
-    private static final boolean RED = true, BLACK = false;
+public class RedBlackTree<V, G> {
+    public static final class Node<V, G> {
+        final String key;
+        V value;
+        G gimmick;
+        boolean isRed = true;
+        Node<V, G> parent, left, right;
 
-    private class Node {
-        String key;
-        boolean color;
-        Node left, right, parent;
+        Node(String key) {
+            this.key = key;
+        }
 
-        Node(String k) {
-            key = k;
-            color = RED;
+        public V getValue() {
+            return value;
+        }
+
+        public G getGimmick() {
+            return gimmick;
         }
     }
 
-    private Node root;
-    private Set<String> seen = new HashSet<String>();
+    Node<V, G> root;
+
+    private static int compare(String first, String second) {
+        int order = first.compareToIgnoreCase(second);
+        return order == 0 ? first.compareTo(second) : order;
+    }
 
     public void insert(String key) {
-        if (key == null || key.isEmpty() || seen.contains(key))
-            return;
-        seen.add(key);
-        Node z = new Node(key), y = null, x = root;
-        while (x != null) {
-            y = x;
-            x = key.compareToIgnoreCase(x.key) < 0 ? x.left : x.right;
+        if (key != null && !key.isEmpty()) {
+            insertNode(key);
         }
-        z.parent = y;
-        if (y == null)
-            root = z;
-        else if (key.compareToIgnoreCase(y.key) < 0)
-            y.left = z;
-        else
-            y.right = z;
-        fix(z);
     }
 
-    private void rotateLeft(Node x) {
-        Node y = x.right;
+    Node<V, G> insertNode(String key) {
+        Node<V, G> parent = null;
+        Node<V, G> current = root;
+        int order = 0;
+        while (current != null) {
+            order = compare(key, current.key);
+            if (order == 0) {
+                return current;
+            }
+            parent = current;
+            current = order < 0 ? current.left : current.right;
+        }
+
+        Node<V, G> node = new Node<>(key);
+        node.parent = parent;
+        if (parent == null) {
+            root = node;
+        } else if (order < 0) {
+            parent.left = node;
+        } else {
+            parent.right = node;
+        }
+        fix(node);
+        return node;
+    }
+
+    Node<V, G> findNode(String key) {
+        Node<V, G> node = root;
+        while (node != null) {
+            int order = compare(key, node.key);
+            if (order == 0) {
+                return node;
+            }
+            node = order < 0 ? node.left : node.right;
+        }
+        return null;
+    }
+
+    private void rotateLeft(Node<V, G> x) {
+        Node<V, G> y = x.right;
         x.right = y.left;
         if (y.left != null)
             y.left.parent = x;
@@ -55,8 +91,8 @@ public class RedBlackTree {
         x.parent = y;
     }
 
-    private void rotateRight(Node x) {
-        Node y = x.left;
+    private void rotateRight(Node<V, G> x) {
+        Node<V, G> y = x.left;
         x.left = y.right;
         if (y.right != null)
             y.right.parent = x;
@@ -71,47 +107,47 @@ public class RedBlackTree {
         x.parent = y;
     }
 
-    private void fix(Node z) {
-        while (z.parent != null && z.parent.color == RED) {
+    private void fix(Node<V, G> z) {
+        while (z.parent != null && z.parent.isRed) {
             if (z.parent == z.parent.parent.left) {
-                Node y = z.parent.parent.right;
-                if (y != null && y.color == RED) {
-                    z.parent.color = BLACK;
-                    y.color = BLACK;
-                    z.parent.parent.color = RED;
+                Node<V, G> y = z.parent.parent.right;
+                if (y != null && y.isRed) {
+                    z.parent.isRed = false;
+                    y.isRed = false;
+                    z.parent.parent.isRed = true;
                     z = z.parent.parent;
                 } else {
                     if (z == z.parent.right) {
                         z = z.parent;
                         rotateLeft(z);
                     }
-                    z.parent.color = BLACK;
-                    z.parent.parent.color = RED;
+                    z.parent.isRed = false;
+                    z.parent.parent.isRed = true;
                     rotateRight(z.parent.parent);
                 }
             } else {
-                Node y = z.parent.parent.left;
-                if (y != null && y.color == RED) {
-                    z.parent.color = BLACK;
-                    y.color = BLACK;
-                    z.parent.parent.color = RED;
+                Node<V, G> y = z.parent.parent.left;
+                if (y != null && y.isRed) {
+                    z.parent.isRed = false;
+                    y.isRed = false;
+                    z.parent.parent.isRed = true;
                     z = z.parent.parent;
                 } else {
                     if (z == z.parent.left) {
                         z = z.parent;
                         rotateRight(z);
                     }
-                    z.parent.color = BLACK;
-                    z.parent.parent.color = RED;
+                    z.parent.isRed = false;
+                    z.parent.parent.isRed = true;
                     rotateLeft(z.parent.parent);
                 }
             }
         }
-        root.color = BLACK;
+        root.isRed = false;
     }
 
     public boolean contains(String key) {
-        Node n = root;
+        Node<V, G> n = root;
         while (n != null) {
             int c = key.compareToIgnoreCase(n.key);
             if (c == 0)
@@ -127,7 +163,7 @@ public class RedBlackTree {
         return matches;
     }
 
-    private void collect(Node node, String prefix, int limit, List<String> matches) {
+    private void collect(Node<V, G> node, String prefix, int limit, List<String> matches) {
         if (node == null || matches.size() >= limit) {
             return;
         }
