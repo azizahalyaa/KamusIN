@@ -1,5 +1,7 @@
 package service;
 
+import easteregg.EasterEggs;
+import easteregg.EasterEggs.MiniApp;
 import model.*;
 import structure.*;
 import java.io.*;
@@ -7,8 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class DictionaryService {
-    private ManualHashMap<DictionaryEntry> map = new ManualHashMap<DictionaryEntry>();
-    private RedBlackTree tree = new RedBlackTree();
+    private ManualHashMap<DictionaryEntry, MiniApp> map = new ManualHashMap<DictionaryEntry, MiniApp>();
+    private RedBlackTree<Void, Void> tree = new RedBlackTree<>();
+    private int wordCount;
     private int lines = 0, accepted = 0, skipped = 0;
 
     /** Rapikan teks: spasi di pinggir dibuang dan spasi ganda dirapatkan. */
@@ -22,8 +25,8 @@ public class DictionaryService {
     }
 
     public void load(File file) throws IOException {
-        ManualHashMap<DictionaryEntry> newMap = new ManualHashMap<>();
-        RedBlackTree newTree = new RedBlackTree();
+        ManualHashMap<DictionaryEntry, MiniApp> newMap = new ManualHashMap<>();
+        RedBlackTree<Void, Void> newTree = new RedBlackTree<>();
         int newLines = 0;
         int newAccepted = 0;
 
@@ -78,7 +81,10 @@ public class DictionaryService {
         }
 
         // Keep the previous dataset if the replacement could not be loaded.
+        int newWordCount = newMap.size();
+        EasterEggs.register(newMap);
         map = newMap;
+        wordCount = newWordCount;
         tree = newTree;
         lines = newLines;
         accepted = newAccepted;
@@ -116,12 +122,16 @@ public class DictionaryService {
         return map.get(normalize(word));
     }
 
+    public RedBlackTree.Node<DictionaryEntry, MiniApp> findNode(String word) {
+        return map.findNode(normalize(word));
+    }
+
     public List<String> suggestions(String prefix) {
         return tree.startsWith(clean(prefix), 20);
     }
 
     public int size() {
-        return map.size();
+        return wordCount;
     }
 
     public int getLines() {

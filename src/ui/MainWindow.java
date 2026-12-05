@@ -9,6 +9,8 @@ import java.util.concurrent.ExecutionException;
 import model.*;
 import service.*;
 import easteregg.*;
+import easteregg.EasterEggs.MiniApp;
+import structure.RedBlackTree.Node;
 
 public class MainWindow extends JFrame {
     private DictionaryService service;
@@ -112,10 +114,12 @@ public class MainWindow extends JFrame {
         String q = input.getText().trim();
         if (service == null || q.isEmpty())
             return;
-        DictionaryEntry e = service.find(q);
+        Node<DictionaryEntry, MiniApp> node = service.findNode(q);
+        DictionaryEntry e = node == null ? null : node.getValue();
+        MiniApp gimmick = node == null ? null : node.getGimmick();
         if (e != null) {
             result.setText(e.toDisplayString());
-        } else if (EasterEggs.hasKeyword(q)) {
+        } else if (gimmick != null) {
             result.setText("Mini-app: " + DictionaryService.clean(q));
         } else {
             List<String> matches = service.suggestions(q);
@@ -124,6 +128,8 @@ public class MainWindow extends JFrame {
                 message += "\n\nSaran kata:\n" + String.join("\n", matches);
             result.setText(message);
         }
-        EasterEggs.openForWord(this, q);
+        if (gimmick != null) {
+            EasterEggs.open(this, gimmick);
+        }
     }
 }

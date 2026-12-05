@@ -1,57 +1,61 @@
 package structure;
 
-/** Hash table manual dengan separate chaining; tidak memakai java.util.HashMap. */
-public class ManualHashMap<V> {
-    private static class Node<V> {
-        String key;
-        V value;
-        Node<V> next;
-
-        Node(String k, V v, Node<V> n) {
-            key = k;
-            value = v;
-            next = n;
-        }
-    }
-
-    private Node<V>[] buckets;
-    private int size = 0;
+/** HashMap manual dengan pohon merah-hitam di setiap bucket yang terpakai. */
+public class ManualHashMap<V, G> {
+    private RedBlackTree<V, G>[] buckets;
+    private int size;
 
     @SuppressWarnings("unchecked")
     public ManualHashMap() {
-        buckets = (Node<V>[]) new Node[2048];
+        buckets = (RedBlackTree<V, G>[]) new RedBlackTree<?, ?>[2048];
     }
 
     private int index(String key) {
         return (key.hashCode() & 0x7fffffff) % buckets.length;
     }
 
-    public void put(String key, V value) {
-        if (key == null)
-            return;
+    private RedBlackTree.Node<V, G> nodeFor(String key) {
         int i = index(key);
-        for (Node<V> n = buckets[i]; n != null; n = n.next)
-            if (n.key.equals(key)) {
-                n.value = value;
-                return;
-            }
-        buckets[i] = new Node<V>(key, value, buckets[i]);
+        if (buckets[i] == null) {
+            buckets[i] = new RedBlackTree<>();
+        }
+        RedBlackTree.Node<V, G> node = buckets[i].findNode(key);
+        if (node != null) {
+            return node;
+        }
         size++;
-        if (size > buckets.length * 2)
-            resize();
+        return buckets[i].insertNode(key);
+    }
+
+    public void put(String key, V value) {
+        if (key != null) {
+            nodeFor(key).value = value;
+            growIfNeeded();
+        }
+    }
+
+    public void putGimmick(String key, G gimmick) {
+        if (key != null) {
+            nodeFor(key).gimmick = gimmick;
+            growIfNeeded();
+        }
+    }
+
+    public RedBlackTree.Node<V, G> findNode(String key) {
+        if (key == null) {
+            return null;
+        }
+        RedBlackTree<V, G> bucket = buckets[index(key)];
+        return bucket == null ? null : bucket.findNode(key);
     }
 
     public V get(String key) {
-        if (key == null)
-            return null;
-        for (Node<V> n = buckets[index(key)]; n != null; n = n.next)
-            if (n.key.equals(key))
-                return n.value;
-        return null;
+        RedBlackTree.Node<V, G> node = findNode(key);
+        return node == null ? null : node.value;
     }
 
     public boolean containsKey(String key) {
-        return get(key) != null;
+        return findNode(key) != null;
     }
 
     public int size() {
@@ -59,12 +63,28 @@ public class ManualHashMap<V> {
     }
 
     @SuppressWarnings("unchecked")
-    private void resize() {
-        Node<V>[] old = buckets;
-        buckets = (Node<V>[]) new Node[old.length * 2];
+    private void growIfNeeded() {
+        if (size <= buckets.length * 2) {
+            return;
+        }
+        RedBlackTree<V, G>[] old = buckets;
+        buckets = (RedBlackTree<V, G>[]) new RedBlackTree<?, ?>[old.length * 2];
         size = 0;
-        for (Node<V> head : old)
-            for (Node<V> n = head; n != null; n = n.next)
-                put(n.key, n.value);
+        for (RedBlackTree<V, G> bucket : old) {
+            if (bucket != null) {
+                copyNodes(bucket.root);
+            }
+        }
+    }
+
+    private void copyNodes(RedBlackTree.Node<V, G> node) {
+        if (node == null) {
+            return;
+        }
+        RedBlackTree.Node<V, G> replacement = nodeFor(node.key);
+        replacement.value = node.value;
+        replacement.gimmick = node.gimmick;
+        copyNodes(node.left);
+        copyNodes(node.right);
     }
 }
