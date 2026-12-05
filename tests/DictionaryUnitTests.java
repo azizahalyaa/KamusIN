@@ -30,6 +30,8 @@ public class DictionaryUnitTests {
         ManualHashMap<Integer, String> map = new ManualHashMap<>();
         map.put("Aa", 1);
         map.put("BB", 2);
+        map.putGimmick("Aa", "popup");
+        map.putGimmick("tools", "standalone popup");
         for (int i = 0; i < 5000; i++) {
             map.put("key-" + i, i);
         }
@@ -37,7 +39,11 @@ public class DictionaryUnitTests {
         equals(3, map.get("Aa"), "updated key survives a collision");
         equals(2, map.get("BB"), "colliding key is kept");
         equals(4999, map.get("key-4999"), "lookup after resize");
-        equals(5002, map.size(), "update does not add a second key");
+        equals("popup", map.findNode("Aa").getGimmick(), "update and resize keep the gimmick");
+        equals(null, map.findNode("BB").getGimmick(), "colliding key has its own gimmick slot");
+        equals(null, map.get("tools"), "gimmick-only node has no dictionary value");
+        equals("standalone popup", map.findNode("tools").getGimmick(), "gimmick-only node survives resize");
+        equals(5003, map.size(), "update does not add a second key");
         equals(null, map.get("missing"), "unknown hash key");
     }
 
@@ -86,6 +92,10 @@ public class DictionaryUnitTests {
             DictionaryEntry entry = dictionary.find("  KALKULATOR  ");
             if (entry == null) throw new AssertionError("Expected kalkulator to match after trimming and changing case");
             equals(1, dictionary.size(), "one Indonesian headword");
+            equals(entry, dictionary.findNode("kalkulator").getValue(), "trigger node also holds the definition");
+            equals(true, dictionary.findNode("kalkulator").getGimmick() != null, "trigger node holds a gimmick");
+            equals(null, dictionary.find("pengukur waktu"), "standalone gimmick has no definition");
+            equals(true, dictionary.findNode("pengukur waktu").getGimmick() != null, "standalone gimmick stays searchable");
             equals(1, entry.getSenses().size(), "same part of speech is merged");
             equals(Arrays.asList("calculator", "calculating machine"), entry.getSenses().get(0).getMeanings(),
                     "duplicate definitions are removed");
